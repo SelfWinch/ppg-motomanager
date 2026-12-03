@@ -23,21 +23,25 @@
       color: #ff8a93; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.85rem;
     }
 
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .header h1 { font-size: 1.1rem; margin: 0; color: var(--accent); }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .header h1 { font-size: 1.05rem; margin: 0; color: var(--accent); flex: 1; }
+    .header-btns { display: flex; gap: 6px; }
+    
     button {
-      background: var(--accent); color: #000; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer;
+      background: var(--accent); color: #000; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: bold; font-size: 0.9rem; cursor: pointer;
     }
     button.disconnect { background: var(--danger); color: #fff; }
-    button.secondary { background: #2c323d; color: var(--text); padding: 6px 12px; font-size: 0.8rem; border: 1px solid #383e4a; }
-    button.danger-btn { background: rgba(255, 71, 87, 0.2); color: #ff6b81; border: 1px solid var(--danger); }
+    button.secondary { background: #2c323d; color: var(--text); padding: 8px 12px; font-size: 0.8rem; border: 1px solid #383e4a; }
+    button.voice-on { background: var(--ok); color: #000; padding: 10px 12px; font-size: 0.85rem; }
+    button.voice-off { background: #2c323d; color: var(--muted); padding: 10px 12px; font-size: 0.85rem; border: 1px solid #383e4a; }
+    button.danger-btn { background: rgba(255, 71, 87, 0.2); color: var(--danger); border: 1px solid var(--danger); padding: 8px 12px; font-size: 0.8rem; }
     button:active { opacity: 0.8; }
 
     .grid-gauges { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 12px; }
     
-    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; }
+    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; margin-bottom: 0; }
     .gauge-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
     svg { width: 100%; max-width: 260px; height: auto; overflow: visible; }
     .gauge-bg { fill: none; stroke: #2c323d; stroke-width: 16; stroke-linecap: round; }
@@ -52,8 +56,7 @@
     .status-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .badge {
       background: var(--card); padding: 10px 6px; border-radius: 8px; text-align: center;
-      font-weight: bold; font-size: 0.9rem; border: 1px solid #2c323d;
-      font-variant-numeric: tabular-nums;
+      font-weight: bold; font-size: 0.9rem; border: 1px solid #2c323d; font-variant-numeric: tabular-nums;
     }
     .badge span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; font-weight: normal; }
     .state-ok { color: var(--ok); border-color: rgba(46, 213, 115, 0.3); }
@@ -62,20 +65,18 @@
 
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
-    .config-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .config-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
     .config-title { font-size: 0.95rem; font-weight: bold; color: var(--accent); margin: 0; }
     .cfg-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
     .cfg-row label { flex: 1; font-size: 0.85rem; color: var(--muted); }
     .cfg-row input {
-      width: 115px; padding: 8px; border-radius: 6px; border: 1px solid #383e4a;
+      width: 105px; padding: 8px; border-radius: 6px; border: 1px solid #383e4a;
       background: #121417; color: var(--text); font-size: 0.9rem; text-align: right;
     }
     .cfg-row button { padding: 8px 12px; font-size: 0.85rem; }
-    .pin-box { border-bottom: 1px solid #2c323d; padding-bottom: 10px; margin-bottom: 12px; }
-    .pin-box label { color: var(--accent); font-weight: bold; }
-    .pin-box input { border-color: var(--accent); }
     .divider { border-top: 1px solid #2c323d; margin: 12px 0; }
     .log-box { font-family: monospace; font-size: 0.75rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
+    .wakelock-info { font-size: 0.72rem; color: var(--ok); text-align: right; margin-bottom: 8px; display: none; }
   </style>
 </head>
 <body>
@@ -84,8 +85,13 @@
 
   <div class="header">
     <h1>PPG MotoManager</h1>
-    <button id="btnConnect" type="button">Połącz BT</button>
+    <div class="header-btns">
+      <button id="btnVoice" type="button" class="voice-on" onclick="toggleVoice()">Głos: WŁ</button>
+      <button id="btnConnect" type="button">Połącz BT</button>
+    </div>
   </div>
+  
+  <div id="wakeLockBadge" class="wakelock-info">Ekran zablokowany przed wygaszaniem (Kokpit)</div>
 
   <!-- Tarcza RPM -->
   <div class="grid-gauges">
@@ -117,7 +123,7 @@
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
           <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
           <text id="valT2" x="100" y="95" class="gauge-val">--</text>
-          <text x="100" y="115"="gauge-unit">°C (max 250)</text>
+          <text x="100" y="115" class="gauge-unit">°C (max 250)</text>
         </svg>
       </div>
     </div>
@@ -131,15 +137,55 @@
     <div id="boxHours" class="badge"><span>MOTOGODZINY</span>00:00:00</div>
   </div>
 
-  <!-- Panel Konfiguracji NVS z autoryzacją PIN -->
+  <!-- Panel progów ostrzegawczych i głosowych (zapisywane w telefonie) -->
   <div class="card">
     <div class="config-header">
-      <div class="config-title">Konfiguracja (Flash)</div>
-      <button class="secondary" type="button" onclick="sendCmd('GET_CFG')">Pobierz z ESP32</button>
+      <div class="config-title">Progi ostrzeżeń i głosu (Telefon)</div>
+      <button class="secondary" type="button" onclick="resetThresholds()">Domyślne</button>
     </div>
 
-    <div class="cfg-row pin-box">
-      <label>Aktualny PIN (wymagany):</label>
+    <div class="cfg-row">
+      <label>EGT ostrzeżenie (żółty °C):</label>
+      <input type="number" id="thEgtWarn" value="600" min="100" max="750">
+    </div>
+    <div class="cfg-row">
+      <label style="color: var(--danger);">EGT alarm + głos (°C):</label>
+      <input type="number" id="thEgtAlarm" value="650" min="100" max="750">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="cfg-row">
+      <label>CHT ostrzeżenie (żółty °C):</label>
+      <input type="number" id="thChtWarn" value="180" min="50" max="250">
+    </div>
+    <div class="cfg-row">
+      <label style="color: var(--danger);">CHT alarm + głos (°C):</label>
+      <input type="number" id="thChtAlarm" value="210" min="50" max="250">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="cfg-row">
+      <label>Powtarzanie głosu co (s):</label>
+      <input type="number" id="thVoiceInterval" value="15" min="3" max="120">
+    </div>
+
+    <div class="cfg-row" style="margin-top: 10px;">
+      <button type="button" style="flex: 1;" onclick="saveThresholds()">Zapisz progi w telefonie</button>
+      <button class="secondary" type="button" onclick="testVoice()">Testuj głos</button>
+    </div>
+  </div>
+
+  <!-- Panel Konfiguracji NVS (ESP32) -->
+  <div class="card">
+    <div class="config-header">
+      <div class="config-title">Konfiguracja Modułu (ESP32 Flash)</div>
+      <button class="secondary" type="button" onclick="sendCmd('GET_CFG')">Pobierz</button>
+    </div>
+
+    <div class="cfg-row" style="border-bottom: 1px solid #2c323d; padding-bottom: 10px; margin-bottom: 12px;">
+      <label style="color: var(--accent); font-weight: bold;">Aktualny PIN (wymagany):</label>
       <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric">
     </div>
     
@@ -187,9 +233,11 @@
       <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień PIN</button>
     </div>
 
-    <div class="cfg-row" style="margin-top: 12px;">
+    <div class="divider"></div>
+
+    <div class="cfg-row">
       <label>Licznik motogodzin:</label>
-      <button class="danger-btn" type="button" onclick="confirmResetHours()">Zeruj licznik</button>
+      <button class="danger-btn" type="button" onclick="resetEngineHours()">Zeruj licznik</button>
     </div>
 
     <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
@@ -203,32 +251,146 @@
     let bleDevice = null;
     let rxCharacteristic = null;
     let rxBuffer = "";
+    let wakeLock = null;
     const ARC_LENGTH = 251.3;
 
+    // Ustawienia progów i głosu (wczytywane z pamięci przeglądarki)
+    let thresholds = {
+      egtWarn: 600,
+      egtAlarm: 650,
+      chtWarn: 180,
+      chtAlarm: 210,
+      voiceIntervalSec: 15
+    };
+
+    // System komunikatów głosowych TTS
+    let voiceEnabled = true;
+    const lastSpokenTime = {};
+
+    function loadThresholds() {
+      const saved = localStorage.getItem('ppg_thresholds');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          thresholds = { ...thresholds, ...parsed };
+        } catch (e) {}
+      }
+      document.getElementById('thEgtWarn').value = thresholds.egtWarn;
+      document.getElementById('thEgtAlarm').value = thresholds.egtAlarm;
+      document.getElementById('thChtWarn').value = thresholds.chtWarn;
+      document.getElementById('thChtAlarm').value = thresholds.chtAlarm;
+      document.getElementById('thVoiceInterval').value = thresholds.voiceIntervalSec;
+    }
+
+    function saveThresholds() {
+      const egtW = parseInt(document.getElementById('thEgtWarn').value, 10) || 600;
+      const egtA = parseInt(document.getElementById('thEgtAlarm').value, 10) || 650;
+      const chtW = parseInt(document.getElementById('thChtWarn').value, 10) || 180;
+      const chtA = parseInt(document.getElementById('thChtAlarm').value, 10) || 210;
+      const vInt = Math.max(3, Math.min(120, parseInt(document.getElementById('thVoiceInterval').value, 10) || 15));
+
+      thresholds = {
+        egtWarn: egtW,
+        egtAlarm: egtA,
+        chtWarn: chtW,
+        chtAlarm: chtA,
+        voiceIntervalSec: vInt
+      };
+      document.getElementById('thVoiceInterval').value = vInt;
+      localStorage.setItem('ppg_thresholds', JSON.stringify(thresholds));
+      document.getElementById('rawLog').textContent = `Zapisano progi i interwał głosu (${vInt}s) w pamięci telefonu.`;
+      speakAlert('save_ok', 'Zapisano ustawienia alarmów', true);
+    }
+
+    function resetThresholds() {
+      thresholds = { egtWarn: 600, egtAlarm: 650, chtWarn: 180, chtAlarm: 210, voiceIntervalSec: 15 };
+      localStorage.setItem('ppg_thresholds', JSON.stringify(thresholds));
+      loadThresholds();
+      document.getElementById('rawLog').textContent = "Przywrócono domyślne progi alarmów.";
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('btnVoice');
+      if (voiceEnabled) {
+        btn.textContent = "Głos: WŁ";
+        btn.className = "voice-on";
+        speakAlert('voice_toggle', 'Komunikaty głosowe włączone', true);
+      } else {
+        btn.textContent = "Głos: WYŁ";
+        btn.className = "voice-off";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function testVoice() {
+      if (!('speechSynthesis' in window)) {
+        alert("Twoja przeglądarka nie obsługuje syntezatora mowy.");
+        return;
+      }
+      speakAlert('test', `Test dźwięku w słuchawkach. Interwał powtarzania to ${thresholds.voiceIntervalSec} sekund.`, true);
+    }
+
+    function speakAlert(alertKey, message, force = false) {
+      if (!voiceEnabled && !force) return;
+      if (!('speechSynthesis' in window)) return;
+
+      const now = Date.now();
+      const cooldownMs = thresholds.voiceIntervalSec * 1000;
+      if (!force && lastSpokenTime[alertKey] && (now - lastSpokenTime[alertKey] < cooldownMs)) {
+        return;
+      }
+
+      lastSpokenTime[alertKey] = now;
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'pl-PL';
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakeLockBadge').style.display = 'block';
+          wakeLock.addEventListener('release', () => {
+            document.getElementById('wakeLockBadge').style.display = 'none';
+          });
+        } catch (err) {}
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock !== null) {
+        wakeLock.release().then(() => { wakeLock = null; });
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible' && bleDevice && bleDevice.gatt.connected) {
+        requestWakeLock();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      loadThresholds();
       const alertBox = document.getElementById('bleAlert');
       if (!navigator.bluetooth) {
         alertBox.style.display = 'block';
-        alertBox.innerHTML = '<b>Brak dostępu do Web Bluetooth!</b><br>Na Androidzie plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages), a nie bezpośrednio z pamięci telefonu (file://). Użyj przeglądarki Google Chrome.';
+        alertBox.innerHTML = '<b>Brak dostępu do Web Bluetooth!</b><br>Na Androidzie plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages). Użyj przeglądarki Google Chrome.';
       }
       document.getElementById('btnConnect').addEventListener('click', toggleConnection);
     });
 
-    function formatSecondsToHMS(totalSeconds) {
-      const secNum = parseInt(totalSeconds, 10) || 0;
-      const hours   = Math.floor(secNum / 3600);
-      const minutes = Math.floor((secNum % 3600) / 60);
-      const seconds = secNum % 60;
-
-      const hStr = String(hours).padStart(2, '0');
-      const mStr = String(minutes).padStart(2, '0');
-      const sStr = String(seconds).padStart(2, '0');
-      return `${hStr}:${mStr}:${sStr}`;
-    }
-
-    function updateHoursDisplay(totalSec) {
-      const formattedTime = formatSecondsToHMS(totalSec);
-      document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formattedTime}`;
+    function formatHours(totalSeconds) {
+      const sec = parseInt(totalSeconds, 10) || 0;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return String(h).padStart(2, '0') + ':' + 
+             String(m).padStart(2, '0') + ':' + 
+             String(s).padStart(2, '0');
     }
 
     function updateGauge(arcId, textId, value, maxVal, warnThreshold, alarmThreshold) {
@@ -284,6 +446,9 @@
         btn.classList.add('disconnect');
         document.getElementById('rawLog').textContent = "Połączono z: " + bleDevice.name;
 
+        await requestWakeLock();
+        speakAlert('connected', 'Połączono z napędem', true);
+
         setTimeout(() => sendCmd('GET_CFG'), 1000);
       } catch (err) {
         document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
@@ -295,7 +460,9 @@
       btn.textContent = "Połącz BT";
       btn.classList.remove('disconnect');
       rxCharacteristic = null;
+      releaseWakeLock();
       document.getElementById('rawLog').textContent = "Rozłączono z modułem.";
+      speakAlert('disconnected', 'Utracono połączenie z napędem', true);
     }
 
     function handleNotifications(event) {
@@ -312,19 +479,16 @@
         } else if (line.startsWith("$CFG")) {
           parseCfg(line);
         } else if (line.startsWith("$ERR,BAD_PIN")) {
-          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowy kod PIN!";
-          alert("Odrzucono przez ESP32: Nieprawidłowy kod PIN!");
+          alert("BŁĘDNY KOD PIN! Zmiana odrzucona przez ESP32.");
+          document.getElementById('rawLog').textContent = "Błąd autoryzacji: Zły PIN!";
         } else if (line.startsWith("$OK,PIN_CHANGED")) {
           const newPin = document.getElementById('inNewPin').value.trim();
           document.getElementById('inCurrentPin').value = newPin;
           document.getElementById('inNewPin').value = "";
-          document.getElementById('rawLog').textContent = "Sukces: Kod PIN został zmieniony!";
           alert("Kod PIN został pomyślnie zmieniony na: " + newPin);
         } else if (line.startsWith("$OK,HOURS_RESET")) {
-          updateHoursDisplay(0);
-          document.getElementById('rawLog').textContent = "Sukces: Wyzerowano licznik motogodzin!";
-        } else if (line.startsWith("$OK,SAVED")) {
-          document.getElementById('rawLog').textContent = "Sukces: Zapisano parametr w pamięci Flash ESP32!";
+          document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>00:00:00`;
+          alert("Licznik motogodzin został wyzerowany!");
         }
       }
     }
@@ -341,7 +505,7 @@
       document.getElementById('inVbat').value = parts[6];
 
       if (parts.length >= 8) {
-        updateHoursDisplay(parts[7]);
+        document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formatHours(parts[7])}`;
       }
 
       document.getElementById('rawLog').textContent = "Wczytano ustawienia z pamięci Flash ESP32!";
@@ -349,7 +513,7 @@
 
     function parseXctod(sentence) {
       document.getElementById('rawLog').textContent = "Ramka: " + sentence;
-      // Format: $XCTOD,RPM,TEMP1(EGT),TEMP2(CHT),ALARM,REZERWA,BAT,SEKUNDY
+      // Format: $XCTOD,RPM,TEMP1(EGT),TEMP2(CHT),ALARM,REZERWA,BAT,TOTAL_SECONDS
       const parts = sentence.split(',');
       if (parts.length < 7) return;
 
@@ -362,31 +526,47 @@
 
       updateGauge('arcRpm', 'valRpm', rpm, 6000, 4500, 5500);
 
+      // T1 = EGT (używa progów z pamięci telefonu)
       const t1 = isNaN(parseInt(t1Raw, 10)) ? t1Raw : parseInt(t1Raw, 10);
-      updateGauge('arcT1', 'valT1', t1, 750, 600, 650);
+      updateGauge('arcT1', 'valT1', t1, 750, thresholds.egtWarn, thresholds.egtAlarm);
+      if (typeof t1 === 'number' && t1 >= thresholds.egtAlarm) {
+        speakAlert('egt_high', `Uwaga, wysoka temperatura spalin, ${t1} stopni`);
+      }
 
+      // T2 = CHT (używa progów z pamięci telefonu)
       const t2 = isNaN(parseInt(t2Raw, 10)) ? t2Raw : parseInt(t2Raw, 10);
-      updateGauge('arcT2', 'valT2', t2, 250, 180, 210);
+      updateGauge('arcT2', 'valT2', t2, 250, thresholds.chtWarn, thresholds.chtAlarm);
+      if (typeof t2 === 'number' && t2 >= thresholds.chtAlarm) {
+        speakAlert('cht_high', `Uwaga, wysoka temperatura głowicy, ${t2} stopni`);
+      }
 
       const boxAlarm = document.getElementById('boxAlarm');
       boxAlarm.innerHTML = `<span>ALARM</span>${alarm}`;
       boxAlarm.className = (alarm === "ALARM") ? "badge state-alarm" : "badge state-ok";
+      if (alarm === "ALARM") {
+        speakAlert('engine_alarm', 'Alarm silnika');
+      }
 
       const boxFuel = document.getElementById('boxFuel');
       const fuelText = (fuel === "REZERWA") ? "REZERWA!" : "OK";
       boxFuel.innerHTML = `<span>PALIWO</span>${fuelText}`;
       boxFuel.className = (fuel === "REZERWA") ? "badge state-warn" : "badge state-ok";
+      if (fuel === "REZERWA") {
+        speakAlert('fuel_reserve', 'Rezerwa paliwa');
+      }
 
       document.getElementById('boxBat').innerHTML = `<span>BATERIA</span>${bat}`;
+      if (bat === "LOW_BAT") {
+        speakAlert('low_bat', 'Niski poziom baterii modułu');
+      }
 
-      // Aktualizacja licznika motogodzin na żywo z 8. pola ramki (indeks 7)
       if (parts.length >= 8) {
-        updateHoursDisplay(parts[7]);
+        document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formatHours(parts[7])}`;
       }
     }
 
-    function confirmResetHours() {
-      if (confirm("Czy na pewno chcesz wyzerować licznik motogodzin silnika?")) {
+    function resetEngineHours() {
+      if (confirm("Czy na pewno chcesz wyzerować licznik motogodzin zapisany w pamięci ESP32?")) {
         sendCmd('RESET_HOURS');
       }
     }
@@ -396,19 +576,21 @@
         alert("Najpierw połącz się z modułem przez Bluetooth!");
         return;
       }
+
       let payload = cmdString;
       if (cmdString !== "GET_CFG") {
         const pin = document.getElementById('inCurrentPin').value.trim();
         if (!pin) {
-          alert("Wpisz aktualny kod PIN!");
+          alert("Wpisz aktualny kod PIN przed wysłaniem zmiany!");
           return;
         }
         payload = `PIN:${pin}:${cmdString}`;
       }
+
       try {
         const encoder = new TextEncoder('utf-8');
         await rxCharacteristic.writeValue(encoder.encode(payload + "\n"));
-        document.getElementById('rawLog').textContent = "Wysłano komendę...";
+        document.getElementById('rawLog').textContent = "Wysłano komendę (autoryzacja PIN)...";
       } catch (err) {
         alert("Błąd wysyłania: " + err.message);
       }
