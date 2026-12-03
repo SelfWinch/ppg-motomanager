@@ -31,13 +31,13 @@
     }
     button.disconnect { background: var(--danger); color: #fff; }
     button.secondary { background: #2c323d; color: var(--text); padding: 6px 12px; font-size: 0.8rem; border: 1px solid #383e4a; }
-    button.danger-btn { background: rgba(255, 71, 87, 0.2); color: #ff8a93; border: 1px solid var(--danger); padding: 8px 12px; font-size: 0.8rem; }
+    button.danger-btn { background: rgba(255, 71, 87, 0.2); color: #ff6b81; border: 1px solid var(--danger); }
     button:active { opacity: 0.8; }
 
     .grid-gauges { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     
-    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; margin-bottom: 0; }
+    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; }
     .gauge-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
     svg { width: 100%; max-width: 260px; height: auto; overflow: visible; }
     .gauge-bg { fill: none; stroke: #2c323d; stroke-width: 16; stroke-linecap: round; }
@@ -51,8 +51,9 @@
 
     .status-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
     .badge {
-      background: var(--card); padding: 10px 8px; border-radius: 8px; text-align: center;
+      background: var(--card); padding: 10px 6px; border-radius: 8px; text-align: center;
       font-weight: bold; font-size: 0.9rem; border: 1px solid #2c323d;
+      font-variant-numeric: tabular-nums;
     }
     .badge span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; font-weight: normal; }
     .state-ok { color: var(--ok); border-color: rgba(46, 213, 115, 0.3); }
@@ -70,10 +71,10 @@
       background: #121417; color: var(--text); font-size: 0.9rem; text-align: right;
     }
     .cfg-row button { padding: 8px 12px; font-size: 0.85rem; }
-    .pin-box {
-      background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.3);
-      padding: 10px; border-radius: 8px; margin-bottom: 12px;
-    }
+    .pin-box { border-bottom: 1px solid #2c323d; padding-bottom: 10px; margin-bottom: 12px; }
+    .pin-box label { color: var(--accent); font-weight: bold; }
+    .pin-box input { border-color: var(--accent); }
+    .divider { border-top: 1px solid #2c323d; margin: 12px 0; }
     .log-box { font-family: monospace; font-size: 0.75rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
   </style>
 </head>
@@ -116,33 +117,30 @@
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
           <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
           <text id="valT2" x="100" y="95" class="gauge-val">--</text>
-          <text x="100" y="115" class="gauge-unit">°C (max 250)</text>
+          <text x="100" y="115"="gauge-unit">°C (max 250)</text>
         </svg>
       </div>
     </div>
   </div>
 
-  <!-- Statusy: Alarm, Paliwo, Bateria, Nalot -->
+  <!-- Statusy: Alarm, Paliwo, Bateria, Motogodziny -->
   <div class="status-bar">
     <div id="boxAlarm" class="badge state-ok"><span>ALARM</span>OK</div>
     <div id="boxFuel" class="badge state-ok"><span>PALIWO</span>OK</div>
     <div id="boxBat" class="badge"><span>BATERIA</span>-- V</div>
-    <div id="boxHours" class="badge"><span>NALOT (>500 RPM)</span>0.0 h (0m)</div>
+    <div id="boxHours" class="badge"><span>MOTOGODZINY</span>00:00:00</div>
   </div>
 
-  <!-- Panel Konfiguracji NVS -->
+  <!-- Panel Konfiguracji NVS z autoryzacją PIN -->
   <div class="card">
     <div class="config-header">
       <div class="config-title">Konfiguracja (Flash)</div>
       <button class="secondary" type="button" onclick="sendCmd('GET_CFG')">Pobierz z ESP32</button>
     </div>
 
-    <!-- Sekcja autoryzacji PIN -->
-    <div class="pin-box">
-      <div class="cfg-row" style="margin-bottom: 0;">
-        <label style="color: var(--accent); font-weight: bold;">Aktualny PIN (wymagany):</label>
-        <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric">
-      </div>
+    <div class="cfg-row pin-box">
+      <label>Aktualny PIN (wymagany):</label>
+      <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric">
     </div>
     
     <div class="cfg-row">
@@ -181,15 +179,17 @@
       <button type="button" onclick="sendCmd('VBAT:' + document.getElementById('inVbat').value)">Zapisz</button>
     </div>
 
-    <div class="cfg-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #2c323d;">
-      <label>Nowy kod PIN (4-8 cyfr):</label>
+    <div class="divider"></div>
+
+    <div class="cfg-row">
+      <label>Nowy PIN (4-8 cyfr):</label>
       <input type="text" id="inNewPin" placeholder="Nowy PIN" maxlength="8" inputmode="numeric">
-      <button type="button" onclick="changePin()">Zmień PIN</button>
+      <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień PIN</button>
     </div>
 
-    <div class="cfg-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #2c323d;">
+    <div class="cfg-row" style="margin-top: 12px;">
       <label>Licznik motogodzin:</label>
-      <button class="danger-btn" type="button" onclick="confirmResetHours()">Zeruj nalot silnika</button>
+      <button class="danger-btn" type="button" onclick="confirmResetHours()">Zeruj licznik</button>
     </div>
 
     <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
@@ -213,6 +213,23 @@
       }
       document.getElementById('btnConnect').addEventListener('click', toggleConnection);
     });
+
+    function formatSecondsToHMS(totalSeconds) {
+      const secNum = parseInt(totalSeconds, 10) || 0;
+      const hours   = Math.floor(secNum / 3600);
+      const minutes = Math.floor((secNum % 3600) / 60);
+      const seconds = secNum % 60;
+
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(minutes).padStart(2, '0');
+      const sStr = String(seconds).padStart(2, '0');
+      return `${hStr}:${mStr}:${sStr}`;
+    }
+
+    function updateHoursDisplay(totalSec) {
+      const formattedTime = formatSecondsToHMS(totalSec);
+      document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formattedTime}`;
+    }
 
     function updateGauge(arcId, textId, value, maxVal, warnThreshold, alarmThreshold) {
       const arc = document.getElementById(arcId);
@@ -295,16 +312,19 @@
         } else if (line.startsWith("$CFG")) {
           parseCfg(line);
         } else if (line.startsWith("$ERR,BAD_PIN")) {
-          document.getElementById('rawLog').textContent = "BŁĄD: Odrzucono komendę (nieprawidłowy kod PIN)!";
-          alert("Błędny kod PIN! Zmiana została odrzucona przez moduł ESP32.");
+          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowy kod PIN!";
+          alert("Odrzucono przez ESP32: Nieprawidłowy kod PIN!");
         } else if (line.startsWith("$OK,PIN_CHANGED")) {
           const newPin = document.getElementById('inNewPin').value.trim();
-          if (newPin) {
-            document.getElementById('inCurrentPin').value = newPin;
-            document.getElementById('inNewPin').value = "";
-          }
+          document.getElementById('inCurrentPin').value = newPin;
+          document.getElementById('inNewPin').value = "";
           document.getElementById('rawLog').textContent = "Sukces: Kod PIN został zmieniony!";
-          alert("Kod PIN został pomyślnie zmieniony w pamięci ESP32!");
+          alert("Kod PIN został pomyślnie zmieniony na: " + newPin);
+        } else if (line.startsWith("$OK,HOURS_RESET")) {
+          updateHoursDisplay(0);
+          document.getElementById('rawLog').textContent = "Sukces: Wyzerowano licznik motogodzin!";
+        } else if (line.startsWith("$OK,SAVED")) {
+          document.getElementById('rawLog').textContent = "Sukces: Zapisano parametr w pamięci Flash ESP32!";
         }
       }
     }
@@ -321,17 +341,15 @@
       document.getElementById('inVbat').value = parts[6];
 
       if (parts.length >= 8) {
-        const totalSec = parseInt(parts[7], 10) || 0;
-        const hours = (totalSec / 3600).toFixed(1);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        document.getElementById('boxHours').innerHTML = `<span>NALOT (>500 RPM)</span>${hours} h (${mins}m)`;
+        updateHoursDisplay(parts[7]);
       }
 
-      document.getElementById('rawLog').textContent = "Wczytano ustawienia i nalot z pamięci Flash ESP32!";
+      document.getElementById('rawLog').textContent = "Wczytano ustawienia z pamięci Flash ESP32!";
     }
 
     function parseXctod(sentence) {
       document.getElementById('rawLog').textContent = "Ramka: " + sentence;
+      // Format: $XCTOD,RPM,TEMP1(EGT),TEMP2(CHT),ALARM,REZERWA,BAT,SEKUNDY
       const parts = sentence.split(',');
       if (parts.length < 7) return;
 
@@ -360,19 +378,15 @@
       boxFuel.className = (fuel === "REZERWA") ? "badge state-warn" : "badge state-ok";
 
       document.getElementById('boxBat').innerHTML = `<span>BATERIA</span>${bat}`;
-    }
 
-    function changePin() {
-      const newPin = document.getElementById('inNewPin').value.trim();
-      if (newPin.length < 4 || newPin.length > 8) {
-        alert("Nowy PIN musi mieć od 4 do 8 znaków.");
-        return;
+      // Aktualizacja licznika motogodzin na żywo z 8. pola ramki (indeks 7)
+      if (parts.length >= 8) {
+        updateHoursDisplay(parts[7]);
       }
-      sendCmd('SETPIN:' + newPin);
     }
 
     function confirmResetHours() {
-      if (confirm("Czy na pewno chcesz wyzerować łączny czas pracy silnika w pamięci ESP32?")) {
+      if (confirm("Czy na pewno chcesz wyzerować licznik motogodzin silnika?")) {
         sendCmd('RESET_HOURS');
       }
     }
@@ -382,21 +396,19 @@
         alert("Najpierw połącz się z modułem przez Bluetooth!");
         return;
       }
-
       let payload = cmdString;
       if (cmdString !== "GET_CFG") {
         const pin = document.getElementById('inCurrentPin').value.trim();
         if (!pin) {
-          alert("Wpisz aktualny kod PIN przed wysłaniem zmian!");
+          alert("Wpisz aktualny kod PIN!");
           return;
         }
         payload = `PIN:${pin}:${cmdString}`;
       }
-
       try {
         const encoder = new TextEncoder('utf-8');
         await rxCharacteristic.writeValue(encoder.encode(payload + "\n"));
-        document.getElementById('rawLog').textContent = "Wysłano komendę: " + cmdString;
+        document.getElementById('rawLog').textContent = "Wysłano komendę...";
       } catch (err) {
         alert("Błąd wysyłania: " + err.message);
       }
