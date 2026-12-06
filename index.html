@@ -90,7 +90,7 @@
 
   <div class="header">
     <h1>PPG MotoManager</h1>
-    <button id="btnConnect" type="button">Połącz BT</button>
+    <button id="btnConnect" type="button" onclick="toggleConnection()">Połącz BT</button>
   </div>
 
   <!-- Tarcza RPM -->
@@ -225,7 +225,7 @@
     let bleDevice = null;
     let rxCharacteristic = null;
     let rxBuffer = "";
-    let immoEnabledState = null; // null = nieznany, true = włączony, false = wyłączony
+    let immoEnabledState = null;
     const ARC_LENGTH = 251.3;
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -234,7 +234,6 @@
         alertBox.style.display = 'block';
         alertBox.innerHTML = '<b>Brak dostępu do Web Bluetooth!</b><br>Na Androidzie plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages), a nie bezpośrednio z pamięci telefonu (file://). Użyj przeglądarki Google Chrome.';
       }
-      document.getElementById('btnConnect').addEventListener('click', toggleConnection);
     });
 
     function formatSecondsToHMS(totalSeconds) {
@@ -420,7 +419,6 @@
     }
 
     function parseCfg(sentence) {
-      // Format: $CFG,name,rpm,ton,toff,tpwr,vbat,eng_sec,immo_en,fw_ver
       const parts = sentence.split(',');
       if (parts.length < 7) return;
 
@@ -443,7 +441,6 @@
 
     function parseXctod(sentence) {
       document.getElementById('rawLog').textContent = "Ramka: " + sentence;
-      // Format: $XCTOD,RPM,TEMP1(EGT),TEMP2(CHT),ALARM,REZERWA,BAT,SEKUNDY,IMMO_STATUS
       const parts = sentence.split(',');
       if (parts.length < 7) return;
 
@@ -473,12 +470,10 @@
 
       document.getElementById('boxBat').innerHTML = `<span>BATERIA</span>${bat}`;
 
-      // Aktualizacja licznika motogodzin na żywo z 8. pola ramki (indeks 7)
       if (parts.length >= 8) {
         updateHoursDisplay(parts[7]);
       }
 
-      // Aktualizacja statusu immobilizera z 9. pola ramki (indeks 8)
       if (parts.length >= 9) {
         updateImmoStatusBadge(parts[8].trim());
       }
