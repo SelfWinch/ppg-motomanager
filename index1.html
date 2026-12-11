@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PPG MotoManager BLE</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1e2229;
+      --text: #f0f4f8;
+      --muted: #8b949e;
+      --accent: #00d2ff;
+      --danger: #ff4757;
+      --warn: #ffa502;
+      --ok: #2ed573;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+    
+    .alert-banner {
+      display: none; background: rgba(255, 71, 87, 0.2); border: 1px solid var(--danger);
+      color: #ff8a93; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.85rem;
+    }
+
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .header h1 { font-size: 1.1rem; margin: 0; color: var(--accent); flex: 1; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    button {
+      background: var(--accent); color: #000; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: bold; font-size: 0.95rem; cursor: pointer;
+    }
+    button.disconnect { background: var(--danger); color: #fff; }
+    button.secondary { background: #2c323d; color: var(--text); padding: 6px 12px; font-size: 0.8rem; border: 1px solid #383e4a; }
+    button.ok-btn { background: rgba(46, 213, 115, 0.2); color: var(--ok); border: 1px solid var(--ok); }
+    button.warn-btn { background: rgba(255, 165, 2, 0.2); color: var(--warn); border: 1px solid var(--warn); }
+    button.danger-btn { background: rgba(255, 71, 87, 0.2); color: #ff6b81; border: 1px solid var(--danger); }
+    button.sound-btn { padding: 10px 12px; font-size: 0.85rem; }
+    button:active { opacity: 0.8; }
+
+    .grid-gauges { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 12px; }
+    
+    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; margin-bottom: 0; }
+    .gauge-title { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    svg { width: 100%; max-width: 260px; height: auto; overflow: visible; }
+    .gauge-bg { fill: none; stroke: #2c323d; stroke-width: 16; stroke-linecap: round; }
+    .gauge-fill { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset 0.2s ease, stroke 0.2s; }
+    .gauge-val { font-size: 2.2rem; font-weight: 800; fill: var(--text); text-anchor: middle; }
+    .gauge-unit { font-size: 0.85rem; fill: var(--muted); text-anchor: middle; }
+
+    .temps-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .temps-row svg { max-width: 155px; }
+    .temps-row .gauge-val { font-size: 1.6rem; }
+
+    .status-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .badge {
+      background: var(--card); padding: 10px 6px; border-radius: 8px; text-align: center;
+      font-weight: bold; font-size: 0.9rem; border: 1px solid #2c323d;
+      font-variant-numeric: tabular-nums;
+    }
+    .badge.full-width { grid-column: span 2; }
+    .badge span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; font-weight: normal; }
+    .state-ok { color: var(--ok); border-color: rgba(46, 213, 115, 0.3); }
+    .state-warn { color: var(--warn); border-color: rgba(255, 165, 2, 0.4); }
+    .state-alarm { background: rgba(255, 71, 87, 0.2); color: var(--danger); border-color: var(--danger); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    .immo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .immo-actions button { width: 100%; padding: 10px 8px; font-size: 0.85rem; }
+    .immo-desc { font-size: 0.8rem; color: var(--muted); margin-top: 8px; line-height: 1.35; }
+
+    .config-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .config-title { font-size: 0.95rem; font-weight: bold; color: var(--accent); margin: 0; }
+    .cfg-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .cfg-row label { flex: 1; font-size: 0.85rem; color: var(--muted); }
+    .cfg-row input {
+      width: 115px; padding: 8px; border-radius: 6px; border: 1px solid #383e4a;
+      background: #121417; color: var(--text); font-size: 0.9rem; text-align: right;
+    }
+    .cfg-row button { padding: 8px 12px; font-size: 0.85rem; }
+    .pin-box { border-bottom: 1px solid #2c323d; padding-bottom: 10px; margin-bottom: 12px; }
+    .pin-box label { color: var(--accent); font-weight: bold; }
+    .pin-box input { border-color: var(--accent); }
+    .divider { border-top: 1px solid #2c323d; margin: 12px 0; }
+    .log-box { font-family: monospace; font-size: 0.75rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
+    .footer-ver {
+      text-align: center; font-size: 0.75rem; color: var(--muted);
+      margin-top: 14px; padding-top: 8px; border-top: 1px solid #2c323d;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bleAlert" class="alert-banner"></div>
+
+  <div class="header">
+    <h1>PPG MotoManager</h1>
+    <div class="header-actions">
+      <button id="btnSound" class="sound-btn ok-btn" type="button" onclick="toggleSound()">Alarm: WŁ.</button>
+      <button id="btnConnect" type="button" onclick="toggleConnection()">Połącz BT</button>
+    </div>
+  </div>
+
+  <!-- Tarcza RPM -->
+  <div class="grid-gauges">
+    <div class="card gauge-box">
+      <div class="gauge-title">Obroty Silnika</div>
+      <svg viewBox="0 0 200 125">
+        <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
+        <path id="arcRpm" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+        <text id="valRpm" x="100" y="95" class="gauge-val">0</text>
+        <text x="100" y="115" class="gauge-unit">RPM (max 6000)</text>
+      </svg>
+    </div>
+
+    <!-- Tarcze Temperatur: T1 = EGT, T2 = CHT -->
+    <div class="temps-row">
+      <div id="cardT1" class="card gauge-box">
+        <div class="gauge-title">EGT (Spaliny)</div>
+        <svg viewBox="0 0 200 125">
+          <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
+          <path id="arcT1" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+          <text id="valT1" x="100" y="95" class="gauge-val">--</text>
+          <text id="unitT1" x="100" y="115" class="gauge-unit">°C (alarm 650)</text>
+        </svg>
+      </div>
+
+      <div id="cardT2" class="card gauge-box">
+        <div class="gauge-title">CHT (Głowica)</div>
+        <svg viewBox="0 0 200 125">
+          <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
+          <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+          <text id="valT2" x="100" y="95" class="gauge-val">--</text>
+          <text id="unitT2" x="100" y="115" class="gauge-unit">°C (alarm 210)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statusy: Alarm, Paliwo, Bateria (VBAT), Zasilanie (VCC), Motogodziny, Immobilizer -->
+  <div class="status-bar">
+    <div id="boxAlarm" class="badge state-ok"><span>ALARM</span>OK</div>
+    <div id="boxFuel" class="badge state-ok"><span>PALIWO</span>OK</div>
+    <div id="boxBat" class="badge"><span>BATERIA (VBAT)</span>-- V</div>
+    <div id="boxVcc" class="badge"><span>ZASILANIE (VCC)</span>-- V</div>
+    <div id="boxHours" class="badge full-width"><span>MOTOGODZINY</span>00:00:00</div>
+    <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>NIEZNANY</div>
+  </div>
+
+  <!-- Panel Immobilizera -->
+  <div class="card">
+    <div class="config-header" style="margin-bottom: 6px;">
+      <div class="config-title">Immobilizer (Zabezpieczenie zapłonu)</div>
+      <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);">Tryb: --</span>
+    </div>
+    <div class="immo-actions">
+      <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')">Odblokuj sesję (PIN)</button>
+      <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()">Włącz / Wyłącz IMMO</button>
+    </div>
+    <div class="immo-desc">
+      Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Po zmianie PIN-u kliknij „Odblokuj sesję”.
+    </div>
+  </div>
+
+  <!-- Panel Konfiguracji Aplikacji (pamięć przeglądarki localStorage) -->
+  <div class="card">
+    <div class="config-header">
+      <div class="config-title">Alarmy i ustawienia aplikacji (Lokalnie)</div>
+      <button class="secondary" type="button" onclick="resetLocalSettings()">Domyślne</button>
+    </div>
+
+    <div class="cfg-row pin-box">
+      <label>Zapamiętany PIN (auto-zapis):</label>
+      <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric" oninput="savePinToStorage()">
+      <button class="secondary" type="button" onclick="togglePinVisibility()">Pokaż</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Próg alarmu EGT (°C):</label>
+      <input type="number" id="inEgtAlarm" value="650" min="100" max="1000" step="5">
+      <button type="button" onclick="saveTempThresholds()">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Próg alarmu CHT (°C):</label>
+      <input type="number" id="inChtAlarm" value="210" min="50" max="400" step="5">
+      <button type="button" onclick="saveTempThresholds()">Zapisz</button>
+    </div>
+  </div>
+
+  <!-- Panel Konfiguracji NVS z autoryzacją PIN -->
+  <div class="card">
+    <div class="config-header">
+      <div class="config-title">Konfiguracja modułu ESP32 (Flash)</div>
+      <button class="secondary" type="button" onclick="sendCmd('GET_CFG')">Pobierz z ESP32</button>
+    </div>
+    
+    <div class="cfg-row">
+      <label>Nazwa BT (restart):</label>
+      <input type="text" id="inName" placeholder="PPG_Engine" maxlength="24">
+      <button type="button" onclick="sendCmd('NAME:' + document.getElementById('inName').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Próg RPM rozruchu:</label>
+      <input type="number" id="inRpm" value="1500" min="100" max="6000">
+      <button type="button" onclick="sendCmd('RPM:' + document.getElementById('inRpm').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Okno rozruchu (s):</label>
+      <input type="number" id="inTon" value="3" min="1" max="60">
+      <button type="button" onclick="sendCmd('TON:' + document.getElementById('inTon').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Podtrzym. gasz. (s):</label>
+      <input type="number" id="inToff" value="30" min="1" max="600">
+      <button type="button" onclick="sendCmd('TOFF:' + document.getElementById('inToff').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Auto-OFF (min):</label>
+      <input type="number" id="inTpwr" value="30" min="1" max="240">
+      <button type="button" onclick="sendCmd('TPWR:' + document.getElementById('inTpwr').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Min. napięcie LiPo (V):</label>
+      <input type="number" id="inVbat" value="3.20" step="0.05" min="2.80" max="4.00">
+      <button type="button" onclick="sendCmd('VBAT:' + document.getElementById('inVbat').value)">Zapisz</button>
+    </div>
+
+    <div class="cfg-row">
+      <label>Próg VCC bezczynności (V):</label>
+      <input type="number" id="inVcc" value="7.00" step="0.10" min="0.00" max="25.00">
+      <button type="button" onclick="sendCmd('VCC:' + document.getElementById('inVcc').value)">Zapisz</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="cfg-row">
+      <label>Nowy PIN w ESP32 (4-8 cyfr):</label>
+      <input type="text" id="inNewPin" placeholder="Nowy PIN" maxlength="8" inputmode="numeric">
+      <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień PIN</button>
+    </div>
+
+    <div class="cfg-row" style="margin-top: 12px;">
+      <label>Licznik motogodzin:</label>
+      <button class="danger-btn" type="button" onclick="confirmResetHours()">Zeruj licznik</button>
+    </div>
+
+    <div class="cfg-row" style="margin-top: 8px;">
+      <label>Aktualizacja Firmware (Wi-Fi):</label>
+      <button class="warn-btn" type="button" onclick="confirmStartOta()">Tryb Wi-Fi OTA</button>
+    </div>
+
+    <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
+
+    <div class="footer-ver">
+      <div id="appVersion">Web App: 1.4.5 (Dec 11 2026 21:35:00)</div>
+      <div id="fwVersion">Firmware ESP32: nieznany</div>
+    </div>
+  </div>
+
+  <script>
+    const APP_VERSION = "1.4.5";
+    const FULL_APP_VERSION = APP_VERSION + " (Dec 11 2026 21:35:00)";
+
+    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+    const STORAGE_KEY_PIN = "ppg_mm_pin";
+    const STORAGE_KEY_EGT = "ppg_mm_egt_alarm";
+    const STORAGE_KEY_CHT = "ppg_mm_cht_alarm";
+
+    let bleDevice = null;
+    let rxCharacteristic = null;
+    let rxBuffer = "";
+    let immoEnabledState = null;
+    const ARC_LENGTH = 251.3;
+
+    // --- SYNTEZATOR DŹWIĘKÓW ALARMOWYCH (Web Audio API) ---
+    let audioCtx = null;
+    let soundEnabled = true;
+    let lastAlarmBeepMs = 0;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBeepPattern(tones) {
+      if (!soundEnabled) return;
+      ensureAudioContext();
+      if (!audioCtx) return;
+
+      let startTime = audioCtx.currentTime;
+      for (const t of tones) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = t.type || 'square';
+        osc.frequency.setValueAtTime(t.freq, startTime);
+
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(t.vol || 0.22, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + t.dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + t.dur + 0.01);
+        startTime += t.dur + (t.gap || 0.06);
+      }
+    }
+
+    function triggerAlarmSound(kind) {
+      if (!soundEnabled) return;
+      const now = Date.now();
+      const cooldownMs = (kind === 'RPM' || kind === 'TEMP') ? 2200 : 4000;
+      if (now - lastAlarmBeepMs < cooldownMs) return;
+      lastAlarmBeepMs = now;
+
+      if (kind === 'RPM') {
+        playBeepPattern([
+          { freq: 1150, dur: 0.11, gap: 0.05, type: 'sawtooth', vol: 0.25 },
+          { freq: 1450, dur: 0.11, gap: 0.05, type: 'sawtooth', vol: 0.25 },
+          { freq: 1150, dur: 0.14, gap: 0.05, type: 'sawtooth', vol: 0.25 }
+        ]);
+      } else if (kind === 'TEMP') {
+        playBeepPattern([
+          { freq: 950,  dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
+          { freq: 1200, dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
+          { freq: 1500, dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
+          { freq: 1800, dur: 0.15, gap: 0.05, type: 'square', vol: 0.24 }
+        ]);
+      } else if (kind === 'VBAT') {
+        playBeepPattern([
+          { freq: 880, dur: 0.18, gap: 0.07, type: 'square', vol: 0.22 },
+          { freq: 620, dur: 0.26, gap: 0.05, type: 'square', vol: 0.22 }
+        ]);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btnSound');
+      if (soundEnabled) {
+        ensureAudioContext();
+        btn.textContent = "Alarm: WŁ.";
+        btn.className = "sound-btn ok-btn";
+        playBeepPattern([{ freq: 1050, dur: 0.09, gap: 0.02, type: 'sine', vol: 0.18 }]);
+      } else {
+        btn.textContent = "Alarm: WYŁ.";
+        btn.className = "sound-btn secondary";
+      }
+    }
+
+    // --- PAMIĘĆ LOKALNA PRZEGLĄDARKI (localStorage) ---
+    function loadLocalSettings() {
+      try {
+        const savedPin = localStorage.getItem(STORAGE_KEY_PIN);
+        if (savedPin !== null && savedPin.length > 0) {
+          document.getElementById('inCurrentPin').value = savedPin;
+        }
+        const savedEgt = localStorage.getItem(STORAGE_KEY_EGT);
+        if (savedEgt !== null && !isNaN(parseInt(savedEgt, 10))) {
+          document.getElementById('inEgtAlarm').value = parseInt(savedEgt, 10);
+        }
+        const savedCht = localStorage.getItem(STORAGE_KEY_CHT);
+        if (savedCht !== null && !isNaN(parseInt(savedCht, 10))) {
+          document.getElementById('inChtAlarm').value = parseInt(savedCht, 10);
+        }
+      } catch (e) {
+        // Ignoruj błędy dostępu do localStorage
+      }
+      refreshTempLabels();
+    }
+
+    function savePinToStorage() {
+      try {
+        const pinVal = document.getElementById('inCurrentPin').value.trim();
+        localStorage.setItem(STORAGE_KEY_PIN, pinVal);
+      } catch (e) {}
+    }
+
+    function refreshTempLabels() {
+      const egtAlarm = parseInt(document.getElementById('inEgtAlarm').value, 10) || 650;
+      const chtAlarm = parseInt(document.getElementById('inChtAlarm').value, 10) || 210;
+      document.getElementById('unitT1').textContent = `°C (alarm ${egtAlarm})`;
+      document.getElementById('unitT2').textContent = `°C (alarm ${chtAlarm})`;
+    }
+
+    function saveTempThresholds() {
+      const egtVal = parseInt(document.getElementById('inEgtAlarm').value, 10);
+      const chtVal = parseInt(document.getElementById('inChtAlarm').value, 10);
+
+      if (isNaN(egtVal) || egtVal < 100 || egtVal > 1000) {
+        alert("Próg alarmu EGT musi być z zakresu 100 – 1000 °C.");
+        return;
+      }
+      if (isNaN(chtVal) || chtVal < 50 || chtVal > 400) {
+        alert("Próg alarmu CHT musi być z zakresu 50 – 400 °C.");
+        return;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY_EGT, String(egtVal));
+        localStorage.setItem(STORAGE_KEY_CHT, String(chtVal));
+      } catch (e) {}
+
+      refreshTempLabels();
+      document.getElementById('rawLog').textContent = `Zapisano progi lokalne: EGT=${egtVal}°C, CHT=${chtVal}°C`;
+    }
+
+    function resetLocalSettings() {
+      if (!confirm("Przywrócić domyślne ustawienia lokalne (PIN: 1234, EGT: 650°C, CHT: 210°C)?")) return;
+      document.getElementById('inCurrentPin').value = "1234";
+      document.getElementById('inEgtAlarm').value = "650";
+      document.getElementById('inChtAlarm').value = "210";
+      savePinToStorage();
+      saveTempThresholds();
+    }
+
+    function togglePinVisibility() {
+      const inp = document.getElementById('inCurrentPin');
+      const btn = event.target;
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "Ukryj";
+      } else {
+        inp.type = "password";
+        btn.textContent = "Pokaż";
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('appVersion').textContent = "Web App: " + FULL_APP_VERSION;
+      loadLocalSettings();
+      const alertBox = document.getElementById('bleAlert');
+      if (!navigator.bluetooth) {
+        alertBox.style.display = 'block';
+        alertBox.innerHTML = '<b>Brak dostępu do Web Bluetooth!</b><br>Na Androidzie plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages), a nie bezpośrednio z pamięci telefonu (file://). Użyj przeglądarki Google Chrome.';
+      }
+    });
+
+    function formatSecondsToHMS(totalSeconds) {
+      const secNum = parseInt(totalSeconds, 10) || 0;
+      const hours   = Math.floor(secNum / 3600);
+      const minutes = Math.floor((secNum % 3600) / 60);
+      const seconds = secNum % 60;
+
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(minutes).padStart(2, '0');
+      const sStr = String(seconds).padStart(2, '0');
+      return `${hStr}:${mStr}:${sStr}`;
+    }
+
+    function updateHoursDisplay(totalSec) {
+      const formattedTime = formatSecondsToHMS(totalSec);
+      document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formattedTime}`;
+    }
+
+    function updateImmoUiFromConfig(isEnabled) {
+      immoEnabledState = isEnabled;
+      const cfgBadge = document.getElementById('immoCfgBadge');
+      const toggleBtn = document.getElementById('btnImmoToggle');
+
+      if (isEnabled) {
+        cfgBadge.textContent = "Tryb: AKTYWNY";
+        cfgBadge.style.color = "var(--warn)";
+        toggleBtn.textContent = "Wyłącz IMMO";
+        toggleBtn.className = "danger-btn";
+      } else {
+        cfgBadge.textContent = "Tryb: WYŁĄCZONY";
+        cfgBadge.style.color = "var(--muted)";
+        toggleBtn.textContent = "Włącz IMMO";
+        toggleBtn.className = "ok-btn";
+      }
+    }
+
+    function updateImmoStatusBadge(statusRaw) {
+      const boxImmo = document.getElementById('boxImmo');
+      if (statusRaw === "OFF") {
+        boxImmo.innerHTML = `<span>IMMOBILIZER</span>WYŁĄCZONY (OFF)`;
+        boxImmo.className = "badge full-width";
+        if (immoEnabledState !== false) updateImmoUiFromConfig(false);
+      } else if (statusRaw === "UNLOCKED") {
+        boxImmo.innerHTML = `<span>IMMOBILIZER</span>ODBLOKOWANY (SESJA BT OK)`;
+        boxImmo.className = "badge full-width state-ok";
+        if (immoEnabledState !== true) updateImmoUiFromConfig(true);
+      } else if (statusRaw === "LOCKED") {
+        boxImmo.innerHTML = `<span>IMMOBILIZER</span>ZABLOKOWANY! (WYMAGA PIN)`;
+        boxImmo.className = "badge full-width state-alarm";
+        if (immoEnabledState !== true) updateImmoUiFromConfig(true);
+      } else {
+        boxImmo.innerHTML = `<span>IMMOBILIZER</span>${statusRaw}`;
+        boxImmo.className = "badge full-width";
+      }
+    }
+
+    function toggleImmoMode() {
+      if (immoEnabledState === null) {
+        sendCmd('IMMO:1');
+      } else {
+        sendCmd(immoEnabledState ? 'IMMO:0' : 'IMMO:1');
+      }
+    }
+
+    function updateGauge(arcId, textId, value, maxVal, warnThreshold, alarmThreshold, cardId = null) {
+      const arc = document.getElementById(arcId);
+      const txt = document.getElementById(textId);
+      const card = cardId ? document.getElementById(cardId) : null;
+      
+      if (isNaN(value)) {
+        txt.textContent = value;
+        arc.style.strokeDashoffset = ARC_LENGTH;
+        arc.style.stroke = "#8b949e";
+        if (card) card.style.border = "none";
+        return;
+      }
+
+      txt.textContent = value;
+      const clamped = Math.max(0, Math.min(value, maxVal));
+      const offset = ARC_LENGTH - (clamped / maxVal) * ARC_LENGTH;
+      arc.style.strokeDashoffset = offset;
+
+      if (value >= alarmThreshold) {
+        arc.style.stroke = "var(--danger)";
+        if (card) card.style.border = "1px solid var(--danger)";
+      } else if (value >= warnThreshold) {
+        arc.style.stroke = "var(--warn)";
+        if (card) card.style.border = "1px solid rgba(255, 165, 2, 0.5)";
+      } else {
+        arc.style.stroke = "var(--accent)";
+        if (card) card.style.border = "none";
+      }
+    }
+
+    async function toggleConnection() {
+      ensureAudioContext();
+
+      if (!navigator.bluetooth) {
+        alert("Twoja przeglądarka blokuje Bluetooth. Otwórz stronę przez HTTPS w Chrome.");
+        return;
+      }
+
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+        return;
+      }
+
+      try {
+        document.getElementById('rawLog').textContent = "Skanowanie urządzeń BLE...";
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [SERVICE_UUID] }]
+        });
+
+        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        
+        const txChar = await service.getCharacteristic(TX_UUID);
+        rxCharacteristic = await service.getCharacteristic(RX_UUID);
+
+        await txChar.startNotifications();
+        txChar.addEventListener('characteristicvaluechanged', handleNotifications);
+
+        const btn = document.getElementById('btnConnect');
+        btn.textContent = "Rozłącz";
+        btn.classList.add('disconnect');
+        document.getElementById('rawLog').textContent = "Połączono z: " + bleDevice.name;
+
+        setTimeout(() => sendCmd('GET_CFG'), 600);
+        setTimeout(() => {
+          const pin = document.getElementById('inCurrentPin').value.trim();
+          if (pin) sendCmd('AUTH', true);
+        }, 1200);
+      } catch (err) {
+        document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
+      }
+    }
+
+    function onDisconnected() {
+      const btn = document.getElementById('btnConnect');
+      btn.textContent = "Połącz BT";
+      btn.classList.remove('disconnect');
+      rxCharacteristic = null;
+      immoEnabledState = null;
+
+      const boxImmo = document.getElementById('boxImmo');
+      boxImmo.innerHTML = `<span>IMMOBILIZER</span>ROZŁĄCZONO`;
+      boxImmo.className = "badge full-width";
+      document.getElementById('immoCfgBadge').textContent = "Tryb: --";
+      document.getElementById('immoCfgBadge').style.color = "var(--muted)";
+      document.getElementById('fwVersion').textContent = "Firmware ESP32: nieznany";
+
+      document.getElementById('rawLog').textContent = "Rozłączono z modułem.";
+    }
+
+    function handleNotifications(event) {
+      const decoder = new TextDecoder('utf-8');
+      rxBuffer += decoder.decode(event.target.value);
+
+      let lines = rxBuffer.split('\n');
+      rxBuffer = lines.pop();
+
+      for (let line of lines) {
+        line = line.trim();
+        if (line.startsWith("$XCTOD")) {
+          parseXctod(line);
+        } else if (line.startsWith("$CFG")) {
+          parseCfg(line);
+        } else if (line.startsWith("$VER")) {
+          const vParts = line.split(',');
+          if (vParts.length >= 3) {
+            document.getElementById('fwVersion').textContent = `Firmware ESP32: ${vParts[1]} (${vParts[2]})`;
+          }
+        } else if (line.startsWith("$ERR,BAD_PIN")) {
+          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowy kod PIN!";
+          alert("Odrzucono przez ESP32: Nieprawidłowy kod PIN!");
+        } else if (line.startsWith("$ERR,INVALID_VCC_VAL")) {
+          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowa wartość progu VCC (zakres 0.00 - 25.00 V)!";
+          alert("Odrzucono przez ESP32: Próg VCC musi mieścić się w zakresie 0.00 - 25.00 V!");
+        } else if (line.startsWith("$ERR,ENGINE_RUNNING")) {
+          document.getElementById('rawLog').textContent = "BŁĄD OTA: Silnik pracuje lub aktywny alarm!";
+          alert("Nie można uruchomić trybu OTA: silnik pracuje lub aktywny jest alarm!");
+        } else if (line.startsWith("$OK,OTA_WIFI_START")) {
+          const apName = document.getElementById('inName').value.trim() || (bleDevice ? bleDevice.name : "MotoMonitor");
+          document.getElementById('rawLog').textContent = "Uruchomiono tryb Wi-Fi OTA (192.168.4.1). Połączenie BLE zostanie przerwane.";
+          alert(`Tryb Wi-Fi OTA uruchomiony!\n\n1. Połącz telefon z siecią Wi-Fi: ${apName}\n2. Hasło Wi-Fi: 12345678\n3. Otwórz w przeglądarce: http://192.168.4.1\n\nPołączenie Bluetooth zostanie teraz rozłączone.`);
+        } else if (line.startsWith("$OK,AUTHENTICATED")) {
+          document.getElementById('rawLog').textContent = "Sukces: Sesja BT odblokowana poprawnym PIN-em!";
+        } else if (line.startsWith("$OK,IMMO_ON")) {
+          updateImmoUiFromConfig(true);
+          document.getElementById('rawLog').textContent = "Sukces: Immobilizer WŁĄCZONY!";
+        } else if (line.startsWith("$OK,IMMO_OFF")) {
+          updateImmoUiFromConfig(false);
+          document.getElementById('rawLog').textContent = "Sukces: Immobilizer WYŁĄCZONY!";
+        } else if (line.startsWith("$OK,PIN_CHANGED")) {
+          const newPin = document.getElementById('inNewPin').value.trim();
+          document.getElementById('inCurrentPin').value = newPin;
+          savePinToStorage();
+          document.getElementById('inNewPin').value = "";
+          document.getElementById('rawLog').textContent = "Sukces: Kod PIN został zmieniony i zapamiętany!";
+          alert("Kod PIN został pomyślnie zmieniony i zapamiętany: " + newPin);
+        } else if (line.startsWith("$OK,HOURS_RESET")) {
+          updateHoursDisplay(0);
+          document.getElementById('rawLog').textContent = "Sukces: Wyzerowano licznik motogodzin!";
+        } else if (line.startsWith("$OK,SAVED")) {
+          document.getElementById('rawLog').textContent = "Sukces: Zapisano parametr w pamięci Flash ESP32!";
+        }
+      }
+    }
+
+    // Format $CFG z FW 2.1.4:
+    // $CFG,ble_name,rpm_trig,ton_s,toff_s,tpwr_min,vbat_min,eng_sec,immo_en,fw_ver,vcc_min
+    function parseCfg(sentence) {
+      const parts = sentence.split(',');
+      if (parts.length < 7) return;
+
+      document.getElementById('inName').value = parts[1];
+      document.getElementById('inRpm').value  = parts[2];
+      document.getElementById('inTon').value  = parts[3];
+      document.getElementById('inToff').value = parts[4];
+      document.getElementById('inTpwr').value = parts[5];
+      document.getElementById('inVbat').value = parts[6];
+
+      if (parts.length >= 8) {
+        updateHoursDisplay(parts[7]);
+      }
+      if (parts.length >= 9) {
+        updateImmoUiFromConfig(parts[8].trim() === "1");
+      }
+      if (parts.length >= 11) {
+        document.getElementById('fwVersion').textContent = "Firmware ESP32: " + parts[9].trim();
+        document.getElementById('inVcc').value = parts[10].trim();
+      } else if (parts.length === 10) {
+        document.getElementById('fwVersion').textContent = "Firmware ESP32: " + parts[9].trim();
+      }
+
+      document.getElementById('rawLog').textContent = "Wczytano ustawienia z pamięci Flash ESP32!";
+    }
+
+    // Format $XCTOD z FW 2.1.4:
+    // $XCTOD,RPM,TEMP1_EGT,TEMP2_CHT,ALARM,REZERWA,BAT_V,VCC_V,TOTAL_SECONDS,IMMO_STATUS
+    function parseXctod(sentence) {
+      document.getElementById('rawLog').textContent = "Ramka: " + sentence;
+      const parts = sentence.split(',');
+      if (parts.length < 8) return;
+
+      const rpm   = parseInt(parts[1], 10);
+      const t1Raw = parts[2];
+      const t2Raw = parts[3];
+      const alarm = parts[4];
+      const fuel  = parts[5];
+      const bat   = parts[6];
+      const vcc   = parts[7];
+
+      const rpmAlarmThreshold = 5500;
+      const egtAlarmThreshold = parseInt(document.getElementById('inEgtAlarm').value, 10) || 650;
+      const chtAlarmThreshold = parseInt(document.getElementById('inChtAlarm').value, 10) || 210;
+
+      const egtWarnThreshold = Math.round(egtAlarmThreshold * 0.92);
+      const chtWarnThreshold = Math.round(chtAlarmThreshold * 0.88);
+
+      const egtMaxScale = Math.max(750, Math.ceil((egtAlarmThreshold + 100) / 50) * 50);
+      const chtMaxScale = Math.max(250, Math.ceil((chtAlarmThreshold + 40) / 25) * 25);
+
+      updateGauge('arcRpm', 'valRpm', rpm, 6000, 4500, rpmAlarmThreshold);
+
+      const t1 = isNaN(parseInt(t1Raw, 10)) ? t1Raw : parseInt(t1Raw, 10);
+      updateGauge('arcT1', 'valT1', t1, egtMaxScale, egtWarnThreshold, egtAlarmThreshold, 'cardT1');
+
+      const t2 = isNaN(parseInt(t2Raw, 10)) ? t2Raw : parseInt(t2Raw, 10);
+      updateGauge('arcT2', 'valT2', t2, chtMaxScale, chtWarnThreshold, chtAlarmThreshold, 'cardT2');
+
+      const boxAlarm = document.getElementById('boxAlarm');
+      boxAlarm.innerHTML = `<span>ALARM</span>${alarm}`;
+      boxAlarm.className = (alarm === "ALARM") ? "badge state-alarm" : "badge state-ok";
+
+      const isRpmAlarm = (!isNaN(rpm) && rpm >= rpmAlarmThreshold) || (alarm === "ALARM");
+      const isTempAlarm = (typeof t1 === 'number' && t1 >= egtAlarmThreshold) || (typeof t2 === 'number' && t2 >= chtAlarmThreshold);
+
+      if (isRpmAlarm) {
+        triggerAlarmSound('RPM');
+      } else if (isTempAlarm) {
+        triggerAlarmSound('TEMP');
+      }
+
+      const boxFuel = document.getElementById('boxFuel');
+      const fuelText = (fuel === "REZERWA") ? "REZERWA!" : "OK";
+      boxFuel.innerHTML = `<span>PALIWO</span>${fuelText}`;
+      boxFuel.className = (fuel === "REZERWA") ? "badge state-warn" : "badge state-ok";
+
+      // Ostrzeżenie wizualne i dźwiękowe dla BATERIA (VBAT) względem skonfigurowanego progu odcięcia
+      const boxBat = document.getElementById('boxBat');
+      const batNum = parseFloat(bat);
+      const vbatCutoff = parseFloat(document.getElementById('inVbat').value) || 3.20;
+      const vbatWarnMargin = 0.25;
+
+      if (bat === "LOW_BAT") {
+        boxBat.innerHTML = `<span>BATERIA (VBAT)</span>NISKA! (OFF)`;
+        boxBat.className = "badge state-alarm";
+        if (!isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
+      } else if (!isNaN(batNum)) {
+        if (batNum <= vbatCutoff + 0.05) {
+          boxBat.innerHTML = `<span>BATERIA (VBAT)</span>${bat} (KRYT.!)`;
+          boxBat.className = "badge state-alarm";
+          if (!isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
+        } else if (batNum <= vbatCutoff + vbatWarnMargin) {
+          boxBat.innerHTML = `<span>BATERIA (VBAT)</span>${bat} (NISKA)`;
+          boxBat.className = "badge state-warn";
+        } else {
+          boxBat.innerHTML = `<span>BATERIA (VBAT)</span>${bat}`;
+          boxBat.className = "badge state-ok";
+        }
+      } else {
+        boxBat.innerHTML = `<span>BATERIA (VBAT)</span>${bat}`;
+        boxBat.className = "badge";
+      }
+
+      const boxVcc = document.getElementById('boxVcc');
+      boxVcc.innerHTML = `<span>ZASILANIE (VCC)</span>${vcc}`;
+      const vccNum = parseFloat(vcc);
+      const vccThresh = parseFloat(document.getElementById('inVcc').value) || 7.0;
+      if (!isNaN(vccNum)) {
+        boxVcc.className = (vccNum >= vccThresh) ? "badge state-ok" : "badge state-warn";
+      } else {
+        boxVcc.className = "badge";
+      }
+
+      if (parts.length >= 9) {
+        updateHoursDisplay(parts[8]);
+      }
+
+      if (parts.length >= 10) {
+        updateImmoStatusBadge(parts[9].trim());
+      }
+    }
+
+    function confirmResetHours() {
+      if (confirm("Czy na pewno chcesz wyzerować licznik motogodzin silnika?")) {
+        sendCmd('RESET_HOURS');
+      }
+    }
+
+    function confirmStartOta() {
+      if (!rxCharacteristic) {
+        alert("Najpierw połącz się z modułem przez Bluetooth!");
+        return;
+      }
+      if (confirm("Czy uruchomić tryb aktualizacji Wi-Fi OTA?\n\nBluetooth zostanie wyłączony, a ESP32 utworzy sieć Wi-Fi (hasło: 12345678, adres: http://192.168.4.1).")) {
+        sendCmd('OTA');
+      }
+    }
+
+    async function sendCmd(cmdString, silent = false) {
+      if (!rxCharacteristic) {
+        if (!silent) alert("Najpierw połącz się z modułem przez Bluetooth!");
+        return;
+      }
+      let payload = cmdString;
+      if (cmdString !== "GET_CFG" && cmdString !== "VER") {
+        const pin = document.getElementById('inCurrentPin').value.trim();
+        if (!pin) {
+          if (!silent) alert("Wpisz aktualny kod PIN!");
+          return;
+        }
+        payload = `PIN:${pin}:${cmdString}`;
+      }
+      try {
+        const encoder = new TextEncoder('utf-8');
+        await rxCharacteristic.writeValue(encoder.encode(payload + "\n"));
+        document.getElementById('rawLog').textContent = "Wysłano komendę...";
+      } catch (err) {
+        if (!silent) alert("Błąd wysyłania: " + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
