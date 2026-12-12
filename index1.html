@@ -36,7 +36,8 @@
     button.warn-btn { background: rgba(255, 165, 2, 0.2); color: var(--warn); border: 1px solid var(--warn); }
     button.danger-btn { background: rgba(255, 71, 87, 0.2); color: #ff6b81; border: 1px solid var(--danger); }
     button.sound-btn { padding: 10px 12px; font-size: 0.85rem; }
-    button:active { opacity: 0.8; }
+    button:active:not(:disabled) { opacity: 0.8; }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .grid-gauges { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
     .card { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 12px; }
@@ -150,18 +151,19 @@
     <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>NIEZNANY</div>
   </div>
 
-  <!-- Panel Immobilizera -->
+  <!-- Panel Immobilizera i Zasilania -->
   <div class="card">
     <div class="config-header" style="margin-bottom: 6px;">
-      <div class="config-title">Immobilizer (Zabezpieczenie zapłonu)</div>
+      <div class="config-title">Immobilizer i Zasilanie</div>
       <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);">Tryb: --</span>
     </div>
     <div class="immo-actions">
       <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')">Odblokuj sesję (PIN)</button>
       <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()">Włącz / Wyłącz IMMO</button>
+      <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;" onclick="confirmPowerOff()" disabled>Power OFF (wymaga RPM = 0)</button>
     </div>
     <div class="immo-desc">
-      Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Po zmianie PIN-u kliknij „Odblokuj sesję”.
+      Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
     </div>
   </div>
 
@@ -261,14 +263,14 @@
     <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
 
     <div class="footer-ver">
-      <div id="appVersion">Web App: 1.4.5 (Dec 11 2026 21:35:00)</div>
+      <div id="appVersion">Web App: 1.4.6 (Dec 12 2026 16:50:00)</div>
       <div id="fwVersion">Firmware ESP32: nieznany</div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "1.4.5";
-    const FULL_APP_VERSION = APP_VERSION + " (Dec 11 2026 21:35:00)";
+    const APP_VERSION = "1.4.6";
+    const FULL_APP_VERSION = APP_VERSION + " (Dec 12 2026 16:50:00)";
 
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
@@ -282,6 +284,7 @@
     let rxCharacteristic = null;
     let rxBuffer = "";
     let immoEnabledState = null;
+    let currentRpm = null;
     const ARC_LENGTH = 251.3;
 
     // --- SYNTEZATOR DŹWIĘKÓW ALARMOWYCH (Web Audio API) ---
@@ -368,6 +371,22 @@
       }
     }
 
+    // --- STAN PRZYCISKU POWER OFF ---
+    function updatePowerOffButtonState() {
+      const btn = document.getElementById('btnPowerOff');
+      if (!btn) return;
+      const isConnected = Boolean(bleDevice && bleDevice.gatt && bleDevice.gatt.connected && rxCharacteristic);
+      const isZeroRpm = (currentRpm !== null && !isNaN(currentRpm) && currentRpm === 0);
+
+      if (isConnected && isZeroRpm) {
+        btn.disabled = false;
+        btn.textContent = "Power OFF";
+      } else {
+        btn.disabled = true;
+        btn.textContent = isConnected ? "Power OFF (wymaga RPM = 0)" : "Power OFF (brak połączenia)";
+      }
+    }
+
     // --- PAMIĘĆ LOKALNA PRZEGLĄDARKI (localStorage) ---
     function loadLocalSettings() {
       try {
@@ -449,6 +468,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('appVersion').textContent = "Web App: " + FULL_APP_VERSION;
       loadLocalSettings();
+      updatePowerOffButtonState();
       const alertBox = document.getElementById('bleAlert');
       if (!navigator.bluetooth) {
         alertBox.style.display = 'block';
@@ -582,6 +602,7 @@
         btn.textContent = "Rozłącz";
         btn.classList.add('disconnect');
         document.getElementById('rawLog').textContent = "Połączono z: " + bleDevice.name;
+        updatePowerOffButtonState();
 
         setTimeout(() => sendCmd('GET_CFG'), 600);
         setTimeout(() => {
@@ -599,6 +620,8 @@
       btn.classList.remove('disconnect');
       rxCharacteristic = null;
       immoEnabledState = null;
+      currentRpm = null;
+      updatePowerOffButtonState();
 
       const boxImmo = document.getElementById('boxImmo');
       boxImmo.innerHTML = `<span>IMMOBILIZER</span>ROZŁĄCZONO`;
@@ -635,8 +658,10 @@
           document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowa wartość progu VCC (zakres 0.00 - 25.00 V)!";
           alert("Odrzucono przez ESP32: Próg VCC musi mieścić się w zakresie 0.00 - 25.00 V!");
         } else if (line.startsWith("$ERR,ENGINE_RUNNING")) {
-          document.getElementById('rawLog').textContent = "BŁĄD OTA: Silnik pracuje lub aktywny alarm!";
-          alert("Nie można uruchomić trybu OTA: silnik pracuje lub aktywny jest alarm!");
+          document.getElementById('rawLog').textContent = "BŁĄD: Silnik pracuje lub aktywny alarm!";
+          alert("Odrzucono przez ESP32: silnik pracuje lub aktywny jest alarm!");
+        } else if (line.startsWith("$OK,POWEROFF") || line.startsWith("$OK,POWER_OFF")) {
+          document.getElementById('rawLog').textContent = "Sukces: Moduł ESP32 przechodzi w stan Power OFF.";
         } else if (line.startsWith("$OK,OTA_WIFI_START")) {
           const apName = document.getElementById('inName').value.trim() || (bleDevice ? bleDevice.name : "MotoMonitor");
           document.getElementById('rawLog').textContent = "Uruchomiono tryb Wi-Fi OTA (192.168.4.1). Połączenie BLE zostanie przerwane.";
@@ -702,6 +727,9 @@
       if (parts.length < 8) return;
 
       const rpm   = parseInt(parts[1], 10);
+      currentRpm  = rpm;
+      updatePowerOffButtonState();
+
       const t1Raw = parts[2];
       const t2Raw = parts[3];
       const alarm = parts[4];
@@ -788,6 +816,20 @@
 
       if (parts.length >= 10) {
         updateImmoStatusBadge(parts[9].trim());
+      }
+    }
+
+    function confirmPowerOff() {
+      if (!rxCharacteristic) {
+        alert("Najpierw połącz się z modułem przez Bluetooth!");
+        return;
+      }
+      if (currentRpm !== 0) {
+        alert("Wyłączenie zasilania (Power OFF) jest możliwe tylko przy RPM = 0!");
+        return;
+      }
+      if (confirm("Czy na pewno chcesz wyłączyć zasilanie modułu (Power OFF)?")) {
+        sendCmd('POWEROFF');
       }
     }
 
