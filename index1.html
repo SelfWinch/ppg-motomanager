@@ -98,20 +98,24 @@
     .rec-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .rec-bar button { padding: 10px 8px; font-size: 0.85rem; }
     .rec-info { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .settings-drawer { display: none; }
+    .settings-drawer.open { display: block; }
 
   </style>
 </head>
 <body>
 
   <div id="bleAlert" class="alert-banner"></div>
-
+  
   <div class="header">
     <h1>PPG MotoManager</h1>
     <div class="header-actions">
+      <button id="btnSettings" class="secondary sound-btn" type="button" onclick="toggleSettings()">⚙️</button>
       <button id="btnSound" class="sound-btn ok-btn" type="button" onclick="toggleSound()">Alarm: WŁ.</button>
       <button id="btnConnect" type="button" onclick="toggleConnection()">Połącz BT</button>
     </div>
   </div>
+
 
   <!-- Tarcza RPM -->
   <div class="grid-gauges">
@@ -182,6 +186,8 @@
     <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>--</div>
   </div>
 
+  <!-- ROZWIJANY PANEL KONFIGURACJI (domyślnie ukryty) -->
+  <div id="settingsPanel" class="settings-drawer">
 
   <!-- Panel Immobilizera i Zasilania -->
   <div class="card">
@@ -291,18 +297,20 @@
       <label>Aktualizacja Firmware (Wi-Fi):</label>
       <button class="warn-btn" type="button" onclick="confirmStartOta()">Tryb Wi-Fi OTA</button>
     </div>
-
+ </div>
+<!-- KONIEC ROZWIJANEGO PANELU KONFIGURACJI -->
+    
     <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
 
     <div class="footer-ver">
-      <div id="appVersion">Web App: 1.4.6 (Dec 12 2026 16:50:00)</div>
-      <div id="fwVersion">Firmware ESP32: nieznany</div>
+      <div id="appVersion">Web App: 2.2.1 (Dec 29 2026 06:50:00)</div>
+      <div id="fwVersion">Firmware BT: nieznany</div>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = "1.4.6";
-    const FULL_APP_VERSION = APP_VERSION + " (Dec 12 2026 16:50:00)";
+    const APP_VERSION = "2.2.1";
+    const FULL_APP_VERSION = APP_VERSION + " (Dec 19 2026 06:50:00)";
 
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
@@ -563,6 +571,21 @@
       } else {
         btn.textContent = "Alarm: WYŁ.";
         btn.className = "sound-btn secondary";
+      }
+    }
+    
+    function toggleSettings() {
+      const panel = document.getElementById('settingsPanel');
+      const btn = document.getElementById('btnSettings');
+      const isOpen = panel.classList.toggle('open');
+
+      if (isOpen) {
+        btn.style.borderColor = "var(--accent)";
+        btn.style.color = "var(--accent)";
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        btn.style.borderColor = "#383e4a";
+        btn.style.color = "var(--text)";
       }
     }
 
@@ -862,7 +885,7 @@
 
       document.getElementById('immoCfgBadge').textContent = "Tryb: --";
       document.getElementById('immoCfgBadge').style.color = "var(--muted)";
-      document.getElementById('fwVersion').textContent = "Firmware ESP32: nieznany";
+      document.getElementById('fwVersion').textContent = "Firmware BT: nieznany";
 
       document.getElementById('rawLog').textContent = "Rozłączono z modułem.";
     }
@@ -887,7 +910,7 @@
         } else if (line.startsWith("$VER")) {
           const vParts = line.split(',');
           if (vParts.length >= 3) {
-            document.getElementById('fwVersion').textContent = `Firmware ESP32: ${vParts[1]} (${vParts[2]})`;
+            document.getElementById('fwVersion').textContent = `Firmware BT: ${vParts[1]} (${vParts[2]})`;
           }
         } else if (line.startsWith("$ERR,BAD_PIN")) {
           document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowy kod PIN!";
@@ -948,10 +971,10 @@
         updateImmoUiFromConfig(parts[8].trim() === "1");
       }
       if (parts.length >= 11) {
-        document.getElementById('fwVersion').textContent = "Firmware ESP32: " + parts[9].trim();
+        document.getElementById('fwVersion').textContent = "Firmware BT: " + parts[9].trim();
         document.getElementById('inVcc').value = parts[10].trim();
       } else if (parts.length === 10) {
-        document.getElementById('fwVersion').textContent = "Firmware ESP32: " + parts[9].trim();
+        document.getElementById('fwVersion').textContent = "Firmware BT: " + parts[9].trim();
       }
 
       document.getElementById('rawLog').textContent = "Wczytano ustawienia z pamięci Flash ESP32!";
