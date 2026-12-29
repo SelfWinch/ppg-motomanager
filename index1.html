@@ -91,6 +91,14 @@
       margin-top: 14px; padding-top: 8px; border-top: 1px solid #2c323d;
       line-height: 1.4;
     }
+    .chart-wrap { width: 100%; height: 185px; margin-top: 8px; position: relative; }
+    .chart-wrap canvas { width: 100%; height: 100%; display: block; border-radius: 8px; background: #121417; border: 1px solid #2c323d; }
+    .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.78rem; margin-top: 8px; color: var(--muted); }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .rec-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .rec-bar button { padding: 10px 8px; font-size: 0.85rem; }
+    .rec-info { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
   </style>
 </head>
 <body>
@@ -139,6 +147,29 @@
         </svg>
       </div>
     </div>
+  </div>
+  <!-- Wykres na żywo i rejestrator lotu CSV -->
+  <div class="card">
+    <div class="config-header" style="margin-bottom: 4px;">
+      <div class="config-title">Wykres na żywo i Log lotu (CSV)</div>
+      <button class="secondary" type="button" onclick="clearFlightData()">Wyczyść</button>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="telemetryChart"></canvas>
+    </div>
+
+    <div class="chart-legend">
+      <span><i class="legend-dot" style="background: #00d2ff;"></i>RPM (0–6000)</span>
+      <span><i class="legend-dot" style="background: #ff4757;"></i>EGT (0–800°C)</span>
+      <span><i class="legend-dot" style="background: #ffa502;"></i>CHT (0–250°C)</span>
+    </div>
+
+    <div class="rec-bar">
+      <button id="btnRecToggle" class="ok-btn" type="button" onclick="toggleRecording()">● Nagrywaj: WŁ.</button>
+      <button id="btnDownloadCsv" class="secondary" type="button" onclick="downloadCsv()" disabled>Pobierz CSV (0)</button>
+    </div>
+    <div id="recStatus" class="rec-info">Bufor: 0 próbek (auto-zapis aktywny po połączeniu)</div>
   </div>
 
   <!-- Statusy: Alarm, Paliwo, Bateria (VBAT), Zasilanie (VCC), Motogodziny, Immobilizer -->
@@ -287,6 +318,169 @@
     let immoEnabledState = null;
     let currentRpm = null;
     const ARC_LENGTH = 251.3;
+    // --- WYKRES NA ŻYWO I REJESTRATOR CSV ---
+    const MAX_CHART_POINTS = 120; // Ostatnie 60 sekund przy ramce co 500 ms
+    let chartHistory = [];
+    let flightLogs = [];
+    let isRecording = true;
+
+    function toggleRecording() {
+      isRecording = !isRecording;
+      const btn = document.getElementById('btnRecToggle');
+      if (isRecording) {
+        btn.textContent = "● Nagrywaj: WŁ.";
+        btn.className = "ok-btn";
+      } else {
+        btn.textContent = "❚❚ Nagrywaj: PAUZA";
+        btn.className = "warn-btn";
+      }
+      updateRecUi();
+    }
+
+    function updateRecUi() {
+      const btnCsv = document.getElementById('btnDownloadCsv');
+      const status = document.getElementById('recStatus');
+      const count = flightLogs.length;
+
+      btnCsv.textContent = `Pobierz CSV (${count})`;
+      btnCsv.disabled = (count === 0);
+
+      const durationSec = Math.round(count * 0.5);
+      const mins = Math.floor(durationSec / 60);
+      const secs = durationSec % 60;
+      const stateTxt = isRecording ? "Nagrywanie aktywne" : "Wstrzymano";
+      status.textContent = `${stateTxt} | Zapisano: ${count} próbek (~${mins}m ${secs}s)`;
+    }
+
+    function clearFlightData() {
+      if (flightLogs.length > 0 && !confirm("Wyczyścić wykres oraz wszystkie zapisane próbki lotu?")) return;
+      chartHistory = [];
+      flightLogs = [];
+      updateRecUi();
+      drawChart();
+    }
+
+    function recordTelemetrySample(rpm, t1, t2, alarm, fuel, bat, vcc, engineTime, immo) {
+      const egtNum = (typeof t1 === 'number') ? t1 : null;
+      const chtNum = (typeof t2 === 'number') ? t2 : null;
+      const rpmNum = (!isNaN(rpm)) ? rpm : null;
+
+      chartHistory.push({ rpm: rpmNum, egt: egtNum, cht: chtNum });
+      if (chartHistory.length > MAX_CHART_POINTS) {
+        chartHistory.shift();
+      }
+      drawChart();
+
+      if (!isRecording) return;
+
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+      flightLogs.push([
+        timeStr,
+        rpmNum !== null ? rpmNum : "",
+        egtNum !== null ? egtNum : t1,
+        chtNum !== null ? chtNum : t2,
+        alarm,
+        fuel,
+        bat.replace('V', ''),
+        vcc.replace('V', ''),
+        engineTime,
+        immo
+      ]);
+      updateRecUi();
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('telemetryChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = 10;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Siatka pozioma (4 linie)
+      ctx.strokeStyle = "#2c323d";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const y = pad + ((h - 2 * pad) / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(w - pad, y);
+        ctx.stroke();
+      }
+
+      if (chartHistory.length < 2) {
+        ctx.fillStyle = "#8b949e";
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Oczekiwanie na dane telemetryczne...", w / 2, h / 2 + 4);
+        return;
+      }
+
+      const drawSeries = (key, maxVal, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let started = false;
+
+        for (let i = 0; i < chartHistory.length; i++) {
+          const val = chartHistory[i][key];
+          if (val === null || isNaN(val)) {
+            started = false;
+            continue;
+          }
+          const x = pad + (i / (MAX_CHART_POINTS - 1)) * (w - 2 * pad);
+          const clamped = Math.max(0, Math.min(val, maxVal));
+          const y = (h - pad) - (clamped / maxVal) * (h - 2 * pad);
+
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+      };
+
+      drawSeries('rpm', 6000, '#00d2ff');
+      drawSeries('egt', 800,  '#ff4757');
+      drawSeries('cht', 250,  '#ffa502');
+    }
+
+    function downloadCsv() {
+      if (flightLogs.length === 0) return;
+
+      // Separator średnik (;) otwiera się od razu w kolumnach w polskim Excelu
+      const header = "Czas;RPM;EGT_C;CHT_C;Alarm;Rezerwa;VBAT_V;VCC_V;Motogodziny;Immo\r\n";
+      const rows = flightLogs.map(r => r.join(';')).join('\r\n');
+      const csvContent = "\uFEFF" + header + rows; // \uFEFF = UTF-8 BOM dla polskich znaków
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const now = new Date();
+      const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PPG_Lot_${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
 
     // --- SYNTEZATOR DŹWIĘKÓW ALARMOWYCH (Web Audio API) ---
     let audioCtx = null;
@@ -470,6 +664,9 @@
       document.getElementById('appVersion').textContent = "Web App: " + FULL_APP_VERSION;
       loadLocalSettings();
       updatePowerOffButtonState();
+      drawChart();
+      window.addEventListener('resize', drawChart);
+
       const alertBox = document.getElementById('bleAlert');
       if (!navigator.bluetooth) {
         alertBox.style.display = 'block';
@@ -857,6 +1054,10 @@
       if (parts.length >= 10) {
         updateImmoStatusBadge(parts[9].trim());
       }
+      const engineTimeVal = (parts.length >= 9) ? parts[8].trim() : "";
+      const immoVal = (parts.length >= 10) ? parts[9].trim() : "";
+      recordTelemetrySample(rpm, t1, t2, alarm, fuel, bat, vcc, engineTimeVal, immoVal);
+
     }
 
     function confirmPowerOff() {
