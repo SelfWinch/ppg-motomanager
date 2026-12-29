@@ -143,13 +143,14 @@
 
   <!-- Statusy: Alarm, Paliwo, Bateria (VBAT), Zasilanie (VCC), Motogodziny, Immobilizer -->
   <div class="status-bar">
-    <div id="boxAlarm" class="badge state-ok"><span>ALARM</span>OK</div>
-    <div id="boxFuel" class="badge state-ok"><span>PALIWO</span>OK</div>
-    <div id="boxBat" class="badge"><span>BATERIA (VBAT)</span>-- V</div>
-    <div id="boxVcc" class="badge"><span>ZASILANIE (VCC)</span>-- V</div>
-    <div id="boxHours" class="badge full-width"><span>MOTOGODZINY</span>00:00:00</div>
-    <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>NIEZNANY</div>
+    <div id="boxAlarm" class="badge"><span>ALARM</span>--</div>
+    <div id="boxFuel" class="badge"><span>PALIWO</span>--</div>
+    <div id="boxBat" class="badge"><span>BATERIA (VBAT)</span>--</div>
+    <div id="boxVcc" class="badge"><span>ZASILANIE (VCC)</span>--</div>
+    <div id="boxHours" class="badge full-width"><span>MOTOGODZINY (DD:HH:MM:SS)</span>--</div>
+    <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>--</div>
   </div>
+
 
   <!-- Panel Immobilizera i Zasilania -->
   <div class="card">
@@ -475,23 +476,31 @@
         alertBox.innerHTML = '<b>Brak dostępu do Web Bluetooth!</b><br>Na Androidzie plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages), a nie bezpośrednio z pamięci telefonu (file://). Użyj przeglądarki Google Chrome.';
       }
     });
-
-    function formatSecondsToHMS(totalSeconds) {
+    function formatSecondsToDHMS(totalSeconds) {
       const secNum = parseInt(totalSeconds, 10) || 0;
-      const hours   = Math.floor(secNum / 3600);
+      const days    = Math.floor(secNum / 86400);
+      const hours   = Math.floor((secNum % 86400) / 3600);
       const minutes = Math.floor((secNum % 3600) / 60);
       const seconds = secNum % 60;
 
+      const dStr = String(days).padStart(2, '0');
       const hStr = String(hours).padStart(2, '0');
       const mStr = String(minutes).padStart(2, '0');
       const sStr = String(seconds).padStart(2, '0');
-      return `${hStr}:${mStr}:${sStr}`;
+      return `${dStr}:${hStr}:${mStr}:${sStr}`;
     }
 
-    function updateHoursDisplay(totalSec) {
-      const formattedTime = formatSecondsToHMS(totalSec);
-      document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY</span>${formattedTime}`;
+    function updateHoursDisplay(val) {
+      if (val === "--" || val === null || val === undefined) {
+        document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY (DD:HH:MM:SS)</span>--`;
+        return;
+      }
+      const strVal = String(val).trim();
+      // Jeśli ESP32 przysłało już gotowy format DD:HH:MM:SS (zawiera dwukropek), wyświetl bezpośrednio
+      const formattedTime = strVal.includes(':') ? strVal : formatSecondsToDHMS(strVal);
+      document.getElementById('boxHours').innerHTML = `<span>MOTOGODZINY (DD:HH:MM:SS)</span>${formattedTime}`;
     }
+
 
     function updateImmoUiFromConfig(isEnabled) {
       immoEnabledState = isEnabled;
@@ -613,7 +622,6 @@
         document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
       }
     }
-
     function onDisconnected() {
       const btn = document.getElementById('btnConnect');
       btn.textContent = "Połącz BT";
@@ -623,15 +631,41 @@
       currentRpm = null;
       updatePowerOffButtonState();
 
+      // Reset tarcz pomiarowych
+      updateGauge('arcRpm', 'valRpm', '--', 6000, 4500, 5500);
+      updateGauge('arcT1', 'valT1', '--', 750, 600, 650, 'cardT1');
+      updateGauge('arcT2', 'valT2', '--', 250, 185, 210, 'cardT2');
+
+      // Reset kafelków statusów do "--"
+      const boxAlarm = document.getElementById('boxAlarm');
+      boxAlarm.innerHTML = `<span>ALARM</span>--`;
+      boxAlarm.className = "badge";
+
+      const boxFuel = document.getElementById('boxFuel');
+      boxFuel.innerHTML = `<span>PALIWO</span>--`;
+      boxFuel.className = "badge";
+
+      const boxBat = document.getElementById('boxBat');
+      boxBat.innerHTML = `<span>BATERIA (VBAT)</span>--`;
+      boxBat.className = "badge";
+
+      const boxVcc = document.getElementById('boxVcc');
+      boxVcc.innerHTML = `<span>ZASILANIE (VCC)</span>--`;
+      boxVcc.className = "badge";
+
+      updateHoursDisplay('--');
+
       const boxImmo = document.getElementById('boxImmo');
-      boxImmo.innerHTML = `<span>IMMOBILIZER</span>ROZŁĄCZONO`;
+      boxImmo.innerHTML = `<span>IMMOBILIZER</span>--`;
       boxImmo.className = "badge full-width";
+
       document.getElementById('immoCfgBadge').textContent = "Tryb: --";
       document.getElementById('immoCfgBadge').style.color = "var(--muted)";
       document.getElementById('fwVersion').textContent = "Firmware ESP32: nieznany";
 
       document.getElementById('rawLog').textContent = "Rozłączono z modułem.";
     }
+
 
     function handleNotifications(event) {
       const decoder = new TextDecoder('utf-8');
