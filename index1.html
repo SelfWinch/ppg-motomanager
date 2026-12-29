@@ -664,6 +664,7 @@
       document.getElementById('appVersion').textContent = "Web App: " + FULL_APP_VERSION;
       loadLocalSettings();
       updatePowerOffButtonState();
+      updateGauge('arcRpm', 'valRpm', '--', 6000, 4500, 5500);
       drawChart();
       window.addEventListener('resize', drawChart);
 
