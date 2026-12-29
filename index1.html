@@ -578,7 +578,7 @@
       }
     }
 
-    async function toggleConnection() {
+       async function toggleConnection() {
       ensureAudioContext();
 
       if (!navigator.bluetooth) {
@@ -588,6 +588,7 @@
 
       if (bleDevice && bleDevice.gatt.connected) {
         bleDevice.gatt.disconnect();
+        onDisconnected(); // Natychmiastowe czyszczenie ekranu po kliknięciu Rozłącz
         return;
       }
 
@@ -622,16 +623,18 @@
         document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
       }
     }
+
     function onDisconnected() {
       const btn = document.getElementById('btnConnect');
       btn.textContent = "Połącz BT";
       btn.classList.remove('disconnect');
       rxCharacteristic = null;
+      rxBuffer = ""; // Czyszczenie niedokończonych ramek z bufora
       immoEnabledState = null;
       currentRpm = null;
       updatePowerOffButtonState();
 
-      // Reset tarcz pomiarowych
+      // Reset tarcz pomiarowych do "--"
       updateGauge('arcRpm', 'valRpm', '--', 6000, 4500, 5500);
       updateGauge('arcT1', 'valT1', '--', 750, 600, 650, 'cardT1');
       updateGauge('arcT2', 'valT2', '--', 250, 185, 210, 'cardT2');
@@ -667,7 +670,10 @@
     }
 
 
-    function handleNotifications(event) {
+
+     function handleNotifications(event) {
+      if (!bleDevice || !bleDevice.gatt || !bleDevice.gatt.connected) return;
+
       const decoder = new TextDecoder('utf-8');
       rxBuffer += decoder.decode(event.target.value);
 
