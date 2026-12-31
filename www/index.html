@@ -1123,10 +1123,10 @@
       const vbatCutoff = parseFloat(document.getElementById('inVbat').value) || 3.20;
       const vbatWarnMargin = 0.25;
 
-      if (bat === "LOW_BAT") {
-        boxBat.innerHTML = "<span>BATERIA (VBAT
-)NISKA! (OFF)";
-boxBat.className = "badge state-alarm";
+   if (bat === "LOW_BAT") {
+     boxBat.innerHTML = "<span>BATERIA (VBAT)</span>NISKA! (OFF)";
+     boxBat.className = "badge state-alarm";
+
 if (!isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
 } else if (!isNaN(batNum)) {
 if (batNum <= vbatCutoff + 0.05) {
@@ -1231,4 +1231,7 @@ window.addEventListener('resize', drawChart);
 if (!isNativeApp() && !navigator.bluetooth) {
 showBanner("<b>Brak dostępu do Web Bluetooth!</b><br>W przeglądarce plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages) w Google Chrome lub aplikacji Bluefy na iOS.");
 }
-});  
+}); 
+  </script>
+</body>
+</html>
