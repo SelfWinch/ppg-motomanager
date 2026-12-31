@@ -854,20 +854,61 @@
         try {
           hideBanner();
           document.getElementById('rawLog').textContent = "1. Pytanie o uprawnienia BLE...";
-          await BlePlugin.initialize({ androidNeverForLocation: true });
+          await BlePlugin.initialize({ androidNeverForLocation: false });
 
-          document.getElementById('rawLog').textContent = "2. Skanowanie urządzeń BLE...";
-          const device = await BlePlugin.requestDevice({
-            optionalServices: [SERVICE_UUID]
+          const foundDevices = new Map();
+
+          // Nasłuchiwanie urządzeń BLE (ukrywa puste nazwy i "Unknown")
+          const scanListener = await BlePlugin.addListener('onScanResult', function(result) {
+            if (result && result.device && result.device.deviceId) {
+              const rawName = (result.device.name || result.localName || "").trim();
+              if (!rawName || rawName.toLowerCase() === "unknown") return;
+
+              const id = result.device.deviceId;
+              foundDevices.set(id, { deviceId: id, name: rawName, rssi: result.rssi || "?" });
+            }
           });
 
-          if (!device || !device.deviceId) {
-            document.getElementById('rawLog').textContent = "Anulowano wybór urządzenia.";
+          document.getElementById('rawLog').textContent = "2. Skanowanie urządzeń BLE (4 s)...";
+          showBanner("<b>Skanowanie Bluetooth (4 s)...</b> Upewnij się, że GPS w telefonie jest WŁĄCZONY.");
+
+          await BlePlugin.requestLEScan({ allowDuplicates: false });
+
+          await new Promise(function(resolve) { setTimeout(resolve, 4000); });
+          await BlePlugin.stopLEScan();
+          await scanListener.remove();
+          hideBanner();
+
+          if (foundDevices.size === 0) {
+            showBanner("<b>Nie znaleziono nazwanych urządzeń BLE!</b><br>1. Włącz <b>Lokalizację (GPS)</b> w telefonie.<br>2. Upewnij się, że ESP32 nie jest połączone z inną aplikacją.");
             return;
           }
 
-          nativeDeviceId = device.deviceId;
-          document.getElementById('rawLog').textContent = "3. Łączenie z: " + (device.name || nativeDeviceId);
+          const list = Array.from(foundDevices.values());
+          let promptMsg = "Wybierz numer urządzenia BLE:\n\n";
+          list.forEach(function(d, idx) {
+            promptMsg += (idx + 1) + ". " + d.name + " (" + d.rssi + " dBm)\n";
+          });
+
+          let defaultChoice = "1";
+          for (let i = 0; i < list.length; i++) {
+            if (/ppg|moto|esp|uart|hm-|ble/i.test(list[i].name)) {
+              defaultChoice = String(i + 1);
+              break;
+            }
+          }
+
+          const choice = prompt(promptMsg, defaultChoice);
+          if (!choice) return;
+
+          const selected = list[parseInt(choice, 10) - 1];
+          if (!selected) {
+            alert("Nieprawidłowy numer urządzenia.");
+            return;
+          }
+
+          nativeDeviceId = selected.deviceId;
+          document.getElementById('rawLog').textContent = "3. Łączenie z: " + selected.name;
 
           await BlePlugin.connect({ deviceId: nativeDeviceId });
 
@@ -898,7 +939,7 @@
             characteristic: TX_UUID
           });
 
-          setConnectedUi(device.name);
+          setConnectedUi(selected.name);
         } catch (err) {
           const msg = (err && err.message) ? err.message : String(err);
           document.getElementById('rawLog').textContent = "Błąd BLE: " + msg;
@@ -944,6 +985,7 @@
         document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
       }
     }
+
 
     function onDisconnected() {
       isBleConnected = false;
