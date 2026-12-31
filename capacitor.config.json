@@ -1,0 +1,6 @@
+{
+  "appId": "pl.ppg.motomanager",
+  "appName": "PPG MotoManager",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
