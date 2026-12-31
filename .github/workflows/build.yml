@@ -1,0 +1,97 @@
+name: Build PPG MotoManager (Android & iOS)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Konfiguracja Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalacja zależności i generowanie projektu Android
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Dodanie uprawnień Bluetooth do AndroidManifest.xml
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f:
+              content = f.read()
+          perms = """
+              <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+          """
+          content = content.replace("<application", perms + "\n    <application", 1)
+          with open(path, "w") as f:
+              f.write(content)
+          '
+
+      - name: Budowanie pliku APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Udostępnienie pliku APK do pobrania
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPG-MotoManager-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Pobranie kodu z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalacja zależności i generowanie projektu iOS
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Dodanie opisu uprawnień Bluetooth do Info.plist
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothAlwaysUsageDescription string 'Aplikacja wymaga dostępu do Bluetooth, aby łączyć się z modułem telemetrycznym silnika PPG.'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSBluetoothPeripheralUsageDescription string 'Aplikacja wymaga dostępu do Bluetooth, aby odbierać parametry silnika.'" ios/App/App/Info.plist
+
+      - name: Budowanie aplikacji iOS (niepodpisana)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build build
+
+      - name: Pakowanie App.app do archiwum ZIP
+        run: |
+          cd ios/App/build
+          zip -r PPG-MotoManager-iOS.zip App.app
+
+      - name: Udostępnienie paczki iOS do pobrania
+        uses: actions/upload-artifact@v4
+        with:
+          name: PPG-MotoManager-iOS
+          path: ios/App/build/PPG-MotoManager-iOS.zip
