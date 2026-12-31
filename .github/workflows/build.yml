@@ -15,7 +15,7 @@ jobs:
       - name: Konfiguracja Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Konfiguracja Java 21
         uses: actions/setup-java@v4
@@ -28,24 +28,6 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-
-      - name: Dodanie uprawnień Bluetooth do AndroidManifest.xml
-        run: |
-          python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r") as f:
-              content = f.read()
-          perms = """
-              <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-          """
-          content = content.replace("<application", perms + "\n    <application", 1)
-          with open(path, "w") as f:
-              f.write(content)
-          '
 
       - name: Budowanie pliku APK
         run: |
@@ -68,7 +50,7 @@ jobs:
       - name: Konfiguracja Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Instalacja zależności i generowanie projektu iOS
         run: |
