@@ -108,7 +108,7 @@
   <div id="bleAlert" class="alert-banner"></div>
   
   <div class="header">
-    <h1>PPG MotoManager</h1>
+    <h1 id="appHeader">PPG MotoManager</h1>
     <div class="header-actions">
       <button id="btnSettings" class="secondary sound-btn" type="button" onclick="toggleSettings()">⚙️</button>
       <button id="btnSound" class="sound-btn ok-btn" type="button" onclick="toggleSound()">Alarm: WŁ.</button>
@@ -832,6 +832,7 @@
         const btn = document.getElementById('btnConnect');
         btn.textContent = "Rozłącz";
         btn.classList.add('disconnect');
+        document.getElementById('appHeader').textContent = bleDevice.name || "PPG MotoManager";
         document.getElementById('rawLog').textContent = "Połączono z: " + bleDevice.name;
         updatePowerOffButtonState();
 
@@ -846,6 +847,7 @@
     }
 
     function onDisconnected() {
+      document.getElementById('appHeader').textContent = "PPG MotoManager";
       const btn = document.getElementById('btnConnect');
       btn.textContent = "Połącz BT";
       btn.classList.remove('disconnect');
@@ -963,7 +965,10 @@
       document.getElementById('inToff').value = parts[4];
       document.getElementById('inTpwr').value = parts[5];
       document.getElementById('inVbat').value = parts[6];
-
+      
+      if (parts[1].trim()) {
+        document.getElementById('appHeader').textContent = parts[1].trim();
+      }
       if (parts.length >= 8) {
         updateHoursDisplay(parts[7]);
       }
