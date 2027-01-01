@@ -27,6 +27,13 @@ jobs:
         run: |
           npm install
           npx cap add android
+
+      - name: Generowanie ikon i ekranu startowego Android
+        run: |
+          cp assets/logo.png assets/icon-only.png
+          cp assets/logo.png assets/icon-foreground.png
+          cp assets/logo.png assets/splash.png
+          npx -y @capacitor/assets generate --android --iconBackgroundColor '#121820' --splashBackgroundColor '#121820'
           npx cap sync android
 
       - name: Budowanie pliku APK
@@ -56,6 +63,12 @@ jobs:
         run: |
           npm install
           npx cap add ios
+
+      - name: Generowanie ikon i ekranu startowego iOS
+        run: |
+          cp assets/logo.png assets/icon-only.png
+          cp assets/logo.png assets/splash.png
+          npx -y @capacitor/assets generate --ios --iconBackgroundColor '#121820' --splashBackgroundColor '#121820'
           npx cap sync ios
 
       - name: Dodanie opisu uprawnień Bluetooth do Info.plist
