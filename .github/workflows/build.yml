@@ -26,6 +26,7 @@ jobs:
       - name: Instalacja zależności i generowanie projektu Android
         run: |
           npm install
+          npm install @capacitor/status-bar
           npx cap add android
 
       - name: Generowanie ikon i ekranu startowego Android
@@ -62,6 +63,7 @@ jobs:
       - name: Instalacja zależności i generowanie projektu iOS
         run: |
           npm install
+          npm install @capacitor/status-bar
           npx cap add ios
 
       - name: Generowanie ikon i ekranu startowego iOS
