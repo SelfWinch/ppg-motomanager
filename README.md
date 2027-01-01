@@ -3,16 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="https://selfwinch.eu">
-    <img src="https://shields.io" alt="SelfWinch.eu">
-  </a>
-  <a href="https://skytrekking.pl">
-    <img src="https://shields.io" alt="SkyTrekking.pl">
-  </a>
-  <a href="https://xctrack.org">
-    <img src="https://shields.io" alt="XCTrack.org">
-  </a>
+  <img src="assets/banner.png" alt="PPG MotoManager Banner" width="100%">
 </p>
+
+<p align="center">
+  <a href="https://selfwinch.eu">SelfWinch.eu</a> •
+  <a href="https://skytrekking.pl">SkyTrekking</a> •
+  <a href="https://xctrack.org">XCTrack</a>
+</p>
+
 
 **PPG MotoManager** to zaawansowany moduł telemetryczny oraz system zabezpieczenia rozruchu (IMMO & SafeStart) przeznaczony do napędów paralotniowych (PPG / PPGG). Moduł przesyła dane w czasie rzeczywistym przez Bluetooth Low Energy (**BLE**) jednocześnie do aplikacji mobilnej oraz nawigacji lotniczej **XCTrack**.
 
