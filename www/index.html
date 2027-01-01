@@ -342,6 +342,16 @@
       text-align: right;
     }
 
+    .cfg-row select {
+      width: 150px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
     .cfg-row button {
       padding: 8px 12px;
       font-size: 0.85rem;
@@ -470,10 +480,10 @@
     <div
       style="background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:420px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.7);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; font-size:1rem; color:var(--accent);">Wybierz moduł Bluetooth</h3>
-        <button id="btnCloseModal" type="button" class="secondary">Anuluj</button>
+        <h3 data-i18n="bleChoose" style="margin:0; font-size:1rem; color:var(--accent);">Wybierz moduł Bluetooth</h3>
+        <button id="btnCloseModal" type="button" class="secondary" data-i18n="cancel">Anuluj</button>
       </div>
-      <div id="bleModalStatus" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Skanowanie urządzeń w
+      <div id="bleModalStatus" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;" data-i18n="bleScanning">Skanowanie urządzeń w
         pobliżu...</div>
       <div id="bleDeviceList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;">
       </div>
@@ -484,15 +494,15 @@
     <h1 id="appHeader">PPG MotoManager</h1>
     <div class="header-actions">
       <button id="btnSettings" class="secondary sound-btn" type="button">⚙️</button>
-      <button id="btnSound" class="sound-btn ok-btn" type="button">Alarm: WŁ.</button>
-      <button id="btnConnect" type="button">Połącz BT</button>
+      <button id="btnSound" class="sound-btn ok-btn" type="button" data-i18n="soundOn">Alarm: WŁ.</button>
+      <button id="btnConnect" type="button" data-i18n="connect">Połącz BT</button>
     </div>
   </div>
 
   <!-- Tarcza RPM -->
   <div class="grid-gauges">
     <div class="card gauge-box">
-      <div class="gauge-title">Obroty Silnika</div>
+      <div class="gauge-title" data-i18n="engineRpm">Obroty Silnika</div>
       <svg viewBox="0 0 200 125">
         <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
         <path id="arcRpm" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
@@ -505,7 +515,7 @@
     <!-- Tarcze Temperatur: T1 = EGT, T2 = CHT -->
     <div class="temps-row">
       <div id="cardT1" class="card gauge-box">
-        <div class="gauge-title">EGT (Spaliny)</div>
+        <div class="gauge-title" data-i18n="egtExhaust">EGT (Spaliny)</div>
         <svg viewBox="0 0 200 125">
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
           <path id="arcT1" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
@@ -516,7 +526,7 @@
       </div>
 
       <div id="cardT2" class="card gauge-box">
-        <div class="gauge-title">CHT (Głowica)</div>
+        <div class="gauge-title" data-i18n="chtHead">CHT (Głowica)</div>
         <svg viewBox="0 0 200 125">
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
           <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
@@ -531,8 +541,8 @@
   <!-- Wykres na żywo i rejestrator lotu CSV -->
   <div class="card">
     <div class="config-header" style="margin-bottom: 4px;">
-      <div class="config-title">Wykres na żywo i Log lotu (CSV)</div>
-      <button id="btnClearData" class="secondary" type="button">Wyczyść</button>
+      <div class="config-title" data-i18n="chartTitle">Wykres na żywo i Log lotu (CSV)</div>
+      <button id="btnClearData" class="secondary" type="button" data-i18n="clear">Wyczyść</button>
     </div>
 
     <div class="chart-wrap">
@@ -540,43 +550,43 @@
     </div>
 
     <div class="chart-legend">
-      <span><i class="legend-dot" style="background: #00c8ff;"></i>RPM (0–6000)</span>
-      <span id="legendEgt"><i class="legend-dot" style="background: #ff4757;"></i>EGT (0–800°C)</span>
-      <span id="legendCht"><i class="legend-dot" style="background: #ff8800;"></i>CHT (0–250°C)</span>
+      <span><i class="legend-dot" style="background: #00c8ff;"></i><span data-i18n="rpmLegend">RPM (0–6000)</span></span>
+      <span id="legendEgt"><i class="legend-dot" style="background: #ff4757;"></i><span></span></span>
+      <span id="legendCht"><i class="legend-dot" style="background: #ff8800;"></i><span></span></span>
     </div>
 
     <div class="rec-bar">
-      <button id="btnRecToggle" class="ok-btn" type="button">● Nagrywaj: WŁ.</button>
-      <button id="btnDownloadCsv" class="secondary" type="button" disabled>Pobierz CSV (0)</button>
+      <button id="btnRecToggle" class="ok-btn" type="button" data-i18n="recordOn">● Nagrywaj: WŁ.</button>
+      <button id="btnDownloadCsv" class="secondary" type="button" disabled></button>
     </div>
-    <div id="recStatus" class="rec-info">Bufor: 0 próbek (auto-zapis aktywny po połączeniu)</div>
+    <div id="recStatus" class="rec-info"></div>
   </div>
 
   <!-- Statusy -->
   <div class="status-bar">
-    <div id="boxAlarm" class="badge"><span>ALARM</span>--</div>
-    <div id="boxFuel" class="badge"><span>PALIWO</span>--</div>
-    <div id="boxBat" class="badge"><span>BATERIA (VBAT)</span>--</div>
-    <div id="boxVcc" class="badge"><span>ZASILANIE (VCC)</span>--</div>
-    <div id="boxHours" class="badge full-width"><span>MOTOGODZINY (DD:HH:MM:SS)</span>--</div>
-    <div id="boxImmo" class="badge full-width"><span>IMMOBILIZER</span>--</div>
+    <div id="boxAlarm" class="badge"><span data-i18n="alarm">ALARM</span>--</div>
+    <div id="boxFuel" class="badge"><span data-i18n="fuel">PALIWO</span>--</div>
+    <div id="boxBat" class="badge"><span data-i18n="battery">BATERIA (VBAT)</span>--</div>
+    <div id="boxVcc" class="badge"><span data-i18n="powerSupply">ZASILANIE (VCC)</span>--</div>
+    <div id="boxHours" class="badge full-width"><span data-i18n="engineHours">MOTOGODZINY (DD:HH:MM:SS)</span>--</div>
+    <div id="boxImmo" class="badge full-width"><span data-i18n="immobilizer">IMMOBILIZER</span>--</div>
   </div>
 
   <!-- ROZWIJANY PANEL KONFIGURACJI -->
   <div id="settingsPanel" class="settings-drawer">
     <div class="card">
       <div class="config-header" style="margin-bottom: 6px;">
-        <div class="config-title">Immobilizer i Zasilanie</div>
-        <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);">Tryb: --</span>
+        <div class="config-title" data-i18n="immobilizerPower">Immobilizer i Zasilanie</div>
+        <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);"></span>
       </div>
       <div class="immo-actions">
-        <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')">Odblokuj sesję (PIN)</button>
-        <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()">Włącz / Wyłącz
+        <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')" data-i18n="unlockSession">Odblokuj sesję (PIN)</button>
+        <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()" data-i18n="toggleImmo">Włącz / Wyłącz
           IMMO</button>
         <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;"
-          onclick="confirmPowerOff()" disabled>Power OFF (wymaga RPM = 0)</button>
+          onclick="confirmPowerOff()" disabled data-i18n="powerOffRpm">Power OFF (wymaga RPM = 0)</button>
       </div>
-      <div class="immo-desc">
+      <div class="immo-desc" data-i18n="immoDescription">
         Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest
         aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
       </div>
@@ -584,45 +594,54 @@
 
     <div class="card">
       <div class="config-header">
-        <div class="config-title">Alarmy i ustawienia aplikacji (Lokalnie)</div>
-        <button class="secondary" type="button" onclick="resetLocalSettings()">Domyślne</button>
+        <div class="config-title" data-i18n="localSettings">Alarmy i ustawienia aplikacji (Lokalnie)</div>
+        <button class="secondary" type="button" onclick="resetLocalSettings()" data-i18n="defaults">Domyślne</button>
+      </div>
+
+      <div class="cfg-row">
+        <label for="languageSelect" data-i18n="languageLabel">Język aplikacji:</label>
+        <select id="languageSelect" onchange="setLanguagePreference(this.value)">
+          <option value="auto" data-i18n="languageAuto">Automatycznie (język systemu)</option>
+          <option value="pl">Polski</option>
+          <option value="en">English</option>
+        </select>
       </div>
 
       <div class="cfg-row pin-box">
-        <label>Zapamiętany PIN (auto-zapis):</label>
+        <label data-i18n="savedPin">Zapamiętany PIN (auto-zapis):</label>
         <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric"
           oninput="savePinToStorage()">
-        <button id="btnShowPin" class="secondary" type="button" onclick="togglePinVisibility()">Pokaż</button>
+        <button id="btnShowPin" class="secondary" type="button" onclick="togglePinVisibility()" data-i18n="show">Pokaż</button>
       </div>
 
       <div class="cfg-row">
         <label id="lblEgtAlarm">Próg alarmu EGT (°C):</label>
         <input type="number" id="inEgtAlarm" value="650" min="100" max="2000" step="5">
-        <button type="button" onclick="saveTempThresholds()">Zapisz</button>
+        <button type="button" onclick="saveTempThresholds()" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
         <label id="lblChtAlarm">Próg alarmu CHT (°C):</label>
         <input type="number" id="inChtAlarm" value="210" min="50" max="1000" step="5">
-        <button type="button" onclick="saveTempThresholds()">Zapisz</button>
+        <button type="button" onclick="saveTempThresholds()" data-i18n="save">Zapisz</button>
       </div>
       <div class="cfg-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
-        <label>Tryb wyświetlania ekranu:</label>
+        <label data-i18n="screenMode">Tryb wyświetlania ekranu:</label>
         <div class="unit-toggle">
-          <button id="btnScreenBox" class="cyan-btn" type="button" onclick="setScreenMode('box')">Okno</button>
-          <button id="btnScreenFull" class="secondary" type="button" onclick="setScreenMode('full')">Pełny</button>
+          <button id="btnScreenBox" class="cyan-btn" type="button" onclick="setScreenMode('box')" data-i18n="windowed">Okno</button>
+          <button id="btnScreenFull" class="secondary" type="button" onclick="setScreenMode('full')" data-i18n="fullscreen">Pełny</button>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="config-header">
-        <div class="config-title">Konfiguracja modułu ESP32 (Flash)</div>
-        <button class="secondary" type="button" onclick="sendCmd('GET_CFG')">Pobierz z ESP32</button>
+        <div class="config-title" data-i18n="controllerConfig">Konfiguracja kontrolera</div>
+        <button class="secondary" type="button" onclick="sendCmd('GET_CFG')" data-i18n="getConfig">Pobierz konfiguracje</button>
       </div>
 
       <div class="cfg-row">
-        <label>Jednostka temperatury (ESP32):</label>
+        <label data-i18n="temperatureUnit">Jednostka temperatury:</label>
         <div class="unit-toggle">
           <button id="btnUnitC" class="cyan-btn" type="button" onclick="setTempUnitMode('C')">°C</button>
           <button id="btnUnitF" class="secondary" type="button" onclick="setTempUnitMode('F')">°F</button>
@@ -630,72 +649,72 @@
       </div>
 
       <div class="cfg-row">
-        <label>Nazwa BT (restart):</label>
-        <input type="text" id="inName" placeholder="PPG_Engine" maxlength="24">
-        <button type="button" onclick="sendCmd('NAME:' + document.getElementById('inName').value)">Zapisz</button>
+        <label data-i18n="bluetoothName">Nazwa BT (restart):</label>
+        <input type="text" id="inName" placeholder="PPG_Engine" data-i18n-placeholder="bluetoothPlaceholder" maxlength="24">
+        <button type="button" onclick="sendCmd('NAME:' + document.getElementById('inName').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Próg RPM rozruchu:</label>
+        <label data-i18n="rpmStartThreshold">Próg RPM rozruchu:</label>
         <input type="number" id="inRpm" value="1500" min="100" max="6000">
-        <button type="button" onclick="sendCmd('RPM:' + document.getElementById('inRpm').value)">Zapisz</button>
+        <button type="button" onclick="sendCmd('RPM:' + document.getElementById('inRpm').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Okno rozruchu (s):</label>
+        <label data-i18n="startWindow">Okno rozruchu (s):</label>
         <input type="number" id="inTon" value="3" min="1" max="60">
-        <button type="button" onclick="sendCmd('TON:' + document.getElementById('inTon').value)">Zapisz</button>
+        <button type="button" onclick="sendCmd('TON:' + document.getElementById('inTon').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Podtrzym. gasz. (s):</label>
+        <label data-i18n="shutdownHold">Podtrzym. gasz. (s):</label>
         <input type="number" id="inToff" value="30" min="1" max="600">
-        <button type="button" onclick="sendCmd('TOFF:' + document.getElementById('inToff').value)">Zapisz</button>
+        <button type="button" onclick="sendCmd('TOFF:' + document.getElementById('inToff').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Auto-OFF (min):</label>
+        <label data-i18n="autoOff">Auto-OFF (min):</label>
         <input type="number" id="inTpwr" value="30" min="1" max="240">
-        <button type="button" onclick="sendCmd('TPWR:' + document.getElementById('inTpwr').value)">Zapisz</button>
+        <button type="button" onclick="sendCmd('TPWR:' + document.getElementById('inTpwr').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Min. napięcie LiPo (V):</label>
+        <label data-i18n="minLipoVoltage">Min. napięcie LiPo (V):</label>
         <input type="number" id="inVbat" value="3.20" step="0.05" min="2.80" max="4.00">
-        <button type="button" onclick="sendCmd('VBAT:' + document.getElementById('inVbat').value)">Zapisz</button>
+        <button type="button" onclick="sendCmd('VBAT:' + document.getElementById('inVbat').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="cfg-row">
-        <label>Próg VCC bezczynności (V):</label>
-        <input type="number" id="inVcc" value="7.00" step="0.10" min="0.00" max="25.00">
-        <button type="button" onclick="sendCmd('VCC:' + document.getElementById('inVcc').value)">Zapisz</button>
+        <label data-i18n="vccThreshold">Próg VCC bezczynności (V):</label>
+        <input type="number" id="inVcc" value="11.00" step="0.10" min="0.00" max="25.00">
+        <button type="button" onclick="sendCmd('VCC:' + document.getElementById('inVcc').value)" data-i18n="save">Zapisz</button>
       </div>
 
       <div class="divider"></div>
 
       <div class="cfg-row">
-        <label>Nowy PIN w ESP32 (4-8 cyfr):</label>
-        <input type="text" id="inNewPin" placeholder="Nowy PIN" maxlength="8" inputmode="numeric">
-        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień
+        <label data-i18n="newPin">Nowy PIN (4-8 cyfr):</label>
+        <input type="text" id="inNewPin" placeholder="Nowy PIN" data-i18n-placeholder="newPinPlaceholder" maxlength="8" inputmode="numeric">
+        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)" data-i18n="changePin">Zmień
           PIN</button>
       </div>
 
       <div class="cfg-row" style="margin-top: 12px;">
-        <label>Licznik motogodzin:</label>
-        <button class="danger-btn" type="button" onclick="confirmResetHours()">Zeruj licznik</button>
+        <label data-i18n="engineHoursLabel">Licznik motogodzin:</label>
+        <button class="danger-btn" type="button" onclick="confirmResetHours()" data-i18n="resetCounter">Zeruj licznik</button>
       </div>
 
       <div class="cfg-row" style="margin-top: 8px;">
-        <label>Aktualizacja Firmware (Wi-Fi):</label>
-        <button class="warn-btn" type="button" onclick="confirmStartOta()">Tryb Wi-Fi OTA</button>
+        <label data-i18n="firmwareUpdate">Aktualizacja Firmware (Wi-Fi):</label>
+        <button class="warn-btn" type="button" onclick="confirmStartOta()" data-i18n="wifiOta">Tryb Wi-Fi OTA</button>
       </div>
     </div>
 
-    <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
+    <div id="rawLog" class="log-box"></div>
 
     <div class="footer-ver">
       <div id="appVersion">App: 2.4.0</div>
-      <div id="fwVersion">Firmware BT: nieznany</div>
+      <div id="fwVersion"></div>
     </div>
   </div>
 
@@ -704,9 +723,410 @@
       const box = document.getElementById('bleAlert');
       if (box) {
         box.style.display = 'block';
-        box.innerHTML = '<b>Błąd skryptu (linia ' + line + '):</b> ' + msg;
+        box.textContent = t('scriptError', { line: line, message: msg });
       }
     };
+
+    const STORAGE_KEY_LANGUAGE = "ppg_mm_language";
+    const TRANSLATIONS = {
+      pl: {
+        documentTitle: "PPG MotoManager BLE",
+        bleChoose: "Wybierz moduł Bluetooth",
+        cancel: "Anuluj",
+        bleScanning: "Skanowanie urządzeń w pobliżu...",
+        soundOn: "Alarm: WŁ.",
+        soundOff: "Alarm: WYŁ.",
+        connect: "Połącz BT",
+        disconnect: "Rozłącz",
+        engineRpm: "Obroty Silnika",
+        egtExhaust: "EGT (Spaliny)",
+        chtHead: "CHT (Głowica)",
+        chartTitle: "Wykres na żywo i Log lotu (CSV)",
+        clear: "Wyczyść",
+        rpmLegend: "RPM (0–6000)",
+        egtLegendC: "EGT (0–800°C)",
+        egtLegendF: "EGT (0–1500°F)",
+        chtLegendC: "CHT (0–250°C)",
+        chtLegendF: "CHT (0–500°F)",
+        recordOn: "● Nagrywaj: WŁ.",
+        recordOff: "❚❚ Nagrywaj: PAUZA",
+        downloadCsv: "Pobierz CSV ({count})",
+        recordingActive: "Nagrywanie aktywne",
+        recordingPaused: "Wstrzymano",
+        recStatus: "{state} | Zapisano: {count} próbek (~{minutes}m {seconds}s)",
+        chartWaiting: "Oczekiwanie na dane telemetryczne...",
+        alarm: "ALARM",
+        fuel: "PALIWO",
+        battery: "BATERIA (VBAT)",
+        powerSupply: "ZASILANIE (VCC)",
+        engineHours: "MOTOGODZINY (DD:HH:MM:SS)",
+        immobilizer: "IMMOBILIZER",
+        immobilizerPower: "Immobilizer i Zasilanie",
+        unlockSession: "Odblokuj sesję (PIN)",
+        toggleImmo: "Włącz / Wyłącz IMMO",
+        powerOffRpm: "Power OFF (wymaga RPM = 0)",
+        powerOff: "Power OFF",
+        powerOffDisconnected: "Power OFF (brak połączenia)",
+        immoDescription: "Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).",
+        localSettings: "Alarmy i ustawienia aplikacji (Lokalnie)",
+        defaults: "Domyślne",
+        languageLabel: "Język aplikacji:",
+        languageAuto: "Automatycznie (język systemu)",
+        bluetoothPlaceholder: "PPG_Engine",
+        newPinPlaceholder: "Nowy PIN",
+        savedPin: "Zapamiętany PIN (auto-zapis):",
+        show: "Pokaż",
+        hide: "Ukryj",
+        save: "Zapisz",
+        egtThresholdLabel: "Próg alarmu EGT (°{unit}):",
+        chtThresholdLabel: "Próg alarmu CHT (°{unit}):",
+        screenMode: "Tryb wyświetlania ekranu:",
+        windowed: "Okno",
+        fullscreen: "Pełny",
+        controllerConfig: "Konfiguracja kontrolera",
+        getConfig: "Pobierz konfigurację",
+        temperatureUnit: "Jednostka temperatury:",
+        bluetoothName: "Nazwa BT (restart):",
+        rpmStartThreshold: "Próg RPM rozruchu:",
+        startWindow: "Okno rozruchu (s):",
+        shutdownHold: "Podtrzym. gasz. (s):",
+        autoOff: "Auto-OFF (min):",
+        minLipoVoltage: "Min. napięcie LiPo (V):",
+        vccThreshold: "Próg VCC bezczynności (V):",
+        newPin: "Nowy PIN (4-8 cyfr):",
+        changePin: "Zmień PIN",
+        engineHoursLabel: "Licznik motogodzin:",
+        resetCounter: "Zeruj licznik",
+        firmwareUpdate: "Aktualizacja Firmware (Wi-Fi):",
+        wifiOta: "Tryb Wi-Fi OTA",
+        readyConnect: "Gotowy. Kliknij Połącz BT.",
+        scriptError: "Błąd skryptu (linia {line}): {message}",
+        connectedTo: "Połączono z: {name}",
+        bleModule: "Moduł BLE",
+        connectingTo: "Łączenie z: {name}",
+        bleError: "Błąd BLE: {message}",
+        bleConnectionError: "Błąd połączenia: {message}",
+        bleScanError: "Błąd skanowania BLE: {message}",
+        scanDevices: "Skanowanie urządzeń BLE (kliknij swój moduł)...",
+        scanFinished: "Zakończono skanowanie. Wybierz urządzenie:",
+        scanNotFound: "Nie znaleziono urządzeń. Sprawdź Bluetooth i moduł.",
+        scanInProgress: "Skanowanie urządzeń BLE...",
+        blePluginMissing: "Nie znaleziono wtyczki Capacitor BluetoothLe.",
+        webBleMissing: "Brak Web Bluetooth! Otwórz stronę przez HTTPS w Chrome lub w aplikacji mobilnej.",
+        webBleUnavailable: "Brak dostępu do Web Bluetooth! Otwórz stronę przez HTTPS (np. GitHub Pages) w Google Chrome lub aplikacji Bluefy na iOS.",
+        disconnected: "Rozłączono z modułem.",
+        frame: "Ramka: {value}",
+        hours: "MOTOGODZINY",
+        immoModeActive: "Tryb: AKTYWNY",
+        immoModeOff: "Tryb: WYŁĄCZONY",
+        immoModeUnknown: "Tryb: --",
+        immoEnable: "Włącz IMMO",
+        immoDisable: "Wyłącz IMMO",
+        immoOff: "WYŁĄCZONY (OFF)",
+        immoUnlocked: "ODBLOKOWANY (SESJA BT OK)",
+        immoLocked: "ZABLOKOWANY! (WYMAGA PIN)",
+        rpmAlarm: "ALARM",
+        fuelReserve: "REZERWA!",
+        fuelOk: "OK",
+        batteryLowOff: "NISKA! (OFF)",
+        batteryCritical: "{value} (KRYT.!)",
+        batteryLow: "{value} (NISKA)",
+        firmwareUnknown: "Firmware BT: nieznany",
+        firmwareVersion: "Firmware BT: {version}",
+        firmwareProtocolVersion: "Firmware BT: {version} ({protocol})",
+        settingsLoaded: "Wczytano ustawienia z pamięci Flash kontrolera.",
+        frameSent: "Wysłano komendę...",
+        alertScriptError: "Błąd skryptu",
+        screenFullLog: "Tryb ekranu: Pełny ekran (ukryty pasek statusu)",
+        screenWindowLog: "Tryb ekranu: Standardowe okno (widoczny pasek statusu)",
+        localUnitChanged: "Zmieniono jednostkę lokalnie na °{unit} (połącz BT, aby zapisać w kontrolerze).",
+        thresholdsInvalidEgt: "Próg alarmu EGT musi być z zakresu 100 – {max} °{unit}.",
+        thresholdsInvalidCht: "Próg alarmu CHT musi być z zakresu 50 – {max} °{unit}.",
+        thresholdsSaved: "Zapisano progi lokalne: EGT={egt}°{unit}, CHT={cht}°{unit}",
+        resetLocalConfirm: "Przywrócić domyślne ustawienia lokalne (PIN: 1234, EGT: {egt}°{unit}, CHT: {cht}°{unit})?",
+        hoursReset: "Czy na pewno chcesz wyzerować licznik motogodzin silnika?",
+        pinInvalid: "BŁĄD: Nieprawidłowy kod PIN!",
+        pinRejected: "Odrzucono przez kontroler: Nieprawidłowy kod PIN!",
+        vccInvalid: "BŁĄD: Nieprawidłowa wartość progu VCC (zakres 0.00 - 25.00 V)!",
+        vccRejected: "Odrzucono przez kontroler: Próg VCC musi mieścić się w zakresie 0.00 - 25.00 V!",
+        engineRunning: "BŁĄD: Silnik pracuje lub aktywny alarm!",
+        engineRunningRejected: "Odrzucono przez kontroler: silnik pracuje lub aktywny jest alarm!",
+        tempSavedF: "Sukces: Zapisano jednostkę temperatury °F w kontrolerze!",
+        tempSavedC: "Sukces: Zapisano jednostkę temperatury °C w kontrolerze!",
+        powerOffStarting: "Sukces: Kontroler przechodzi w stan Power OFF.",
+        otaStarted: "Uruchomiono tryb Wi-Fi OTA (192.168.4.1).",
+        otaInstructions: "Tryb Wi-Fi OTA uruchomiony!\n\n1. Połącz telefon z siecią Wi-Fi: {name}\n2. Hasło Wi-Fi: 12345678\n3. Otwórz w przeglądarce: http://192.168.4.1",
+        sessionUnlocked: "Sukces: Sesja BT odblokowana poprawnym PIN-em!",
+        immoEnabled: "Sukces: Immobilizer WŁĄCZONY!",
+        immoDisabled: "Sukces: Immobilizer WYŁĄCZONY!",
+        pinChanged: "Sukces: Kod PIN został zmieniony i zapamiętany!",
+        pinChangedAlert: "Kod PIN został pomyślnie zmieniony i zapamiętany: {pin}",
+        hoursCleared: "Sukces: Wyzerowano licznik motogodzin!",
+        configSaved: "Sukces: Zapisano parametr w pamięci Flash kontrolera!",
+        configLoaded: "Wczytano ustawienia z pamięci Flash kontrolera.",
+        clearDataConfirm: "Wyczyścić wykres oraz wszystkie zapisane próbki lotu?",
+        saveCsvError: "Błąd zapisu CSV: {message}",
+        powerOffConnect: "Najpierw połącz się z modułem przez Bluetooth!",
+        powerOffZeroRpm: "Wyłączenie zasilania (Power OFF) jest możliwe tylko przy RPM = 0!",
+        powerOffConfirm: "Czy na pewno chcesz wyłączyć zasilanie modułu (Power OFF)?",
+        otaConfirm: "Czy uruchomić tryb aktualizacji Wi-Fi OTA?\n\nBluetooth zostanie wyłączony, a kontroler utworzy sieć Wi-Fi (hasło: 12345678, adres: http://192.168.4.1).",
+        enterPin: "Wpisz aktualny kod PIN!",
+        commandSendError: "Błąd wysyłania: {message}",
+        egtCsv: "EGT",
+        chtCsv: "CHT",
+        timeCsv: "Czas",
+        alarmCsv: "Alarm",
+        reserveCsv: "Rezerwa",
+        engineHoursCsv: "Motogodziny",
+        immoCsv: "Immo",
+        batteryLabel: "BATERIA (VBAT)",
+        supplyLabel: "ZASILANIE (VCC)",
+        alarmLabel: "ALARM",
+        fuelLabel: "PALIWO",
+        immoLabel: "IMMOBILIZER"
+      },
+      en: {
+        documentTitle: "PPG MotoManager BLE",
+        bleChoose: "Select Bluetooth module",
+        cancel: "Cancel",
+        bleScanning: "Scanning for nearby devices...",
+        soundOn: "Alarm: ON",
+        soundOff: "Alarm: OFF",
+        connect: "Connect BT",
+        disconnect: "Disconnect",
+        engineRpm: "Engine RPM",
+        egtExhaust: "EGT (Exhaust)",
+        chtHead: "CHT (Cylinder head)",
+        chartTitle: "Live chart and flight log (CSV)",
+        clear: "Clear",
+        rpmLegend: "RPM (0–6000)",
+        egtLegendC: "EGT (0–800°C)",
+        egtLegendF: "EGT (0–1500°F)",
+        chtLegendC: "CHT (0–250°C)",
+        chtLegendF: "CHT (0–500°F)",
+        recordOn: "● Record: ON",
+        recordOff: "❚❚ Record: PAUSED",
+        downloadCsv: "Download CSV ({count})",
+        recordingActive: "Recording",
+        recordingPaused: "Paused",
+        recStatus: "{state} | Saved: {count} samples (~{minutes}m {seconds}s)",
+        chartWaiting: "Waiting for telemetry data...",
+        alarm: "ALARM",
+        fuel: "FUEL",
+        battery: "BATTERY (VBAT)",
+        powerSupply: "POWER (VCC)",
+        engineHours: "ENGINE HOURS (DD:HH:MM:SS)",
+        immobilizer: "IMMOBILIZER",
+        immobilizerPower: "Immobilizer and power",
+        unlockSession: "Unlock session (PIN)",
+        toggleImmo: "Enable / Disable IMMO",
+        powerOffRpm: "Power OFF (requires RPM = 0)",
+        powerOff: "Power OFF",
+        powerOffDisconnected: "Power OFF (not connected)",
+        immoDescription: "When IMMO is enabled, the engine will stop after 2 seconds without Bluetooth authorization. Power OFF shuts down the module and is available only when the engine is stopped (RPM = 0).",
+        localSettings: "Alarms and app settings (local)",
+        defaults: "Defaults",
+        languageLabel: "App language:",
+        languageAuto: "Automatic (system language)",
+        bluetoothPlaceholder: "PPG_Engine",
+        newPinPlaceholder: "New PIN",
+        savedPin: "Saved PIN (auto-save):",
+        show: "Show",
+        hide: "Hide",
+        save: "Save",
+        egtThresholdLabel: "EGT alarm threshold (°{unit}):",
+        chtThresholdLabel: "CHT alarm threshold (°{unit}):",
+        screenMode: "Screen display mode:",
+        windowed: "Window",
+        fullscreen: "Full screen",
+        controllerConfig: "Controller configuration",
+        getConfig: "Get configuration",
+        temperatureUnit: "Temperature unit:",
+        bluetoothName: "Bluetooth name (restart):",
+        rpmStartThreshold: "Starting RPM threshold:",
+        startWindow: "Start window (s):",
+        shutdownHold: "Shutdown hold (s):",
+        autoOff: "Auto-OFF (min):",
+        minLipoVoltage: "Min. LiPo voltage (V):",
+        vccThreshold: "Idle VCC threshold (V):",
+        newPin: "New PIN (4–8 digits):",
+        changePin: "Change PIN",
+        engineHoursLabel: "Engine hours counter:",
+        resetCounter: "Reset counter",
+        firmwareUpdate: "Firmware update (Wi-Fi):",
+        wifiOta: "Wi-Fi OTA mode",
+        readyConnect: "Ready. Tap Connect BT.",
+        scriptError: "Script error (line {line}): {message}",
+        connectedTo: "Connected to: {name}",
+        bleModule: "BLE module",
+        connectingTo: "Connecting to: {name}",
+        bleError: "BLE error: {message}",
+        bleConnectionError: "Connection error: {message}",
+        bleScanError: "BLE scan error: {message}",
+        scanDevices: "Scanning for BLE devices (select your module)...",
+        scanFinished: "Scan complete. Select a device:",
+        scanNotFound: "No devices found. Check Bluetooth and the module.",
+        scanInProgress: "Scanning for BLE devices...",
+        blePluginMissing: "Capacitor BluetoothLe plugin was not found.",
+        webBleMissing: "Web Bluetooth is unavailable. Open this page over HTTPS in Chrome or in the mobile app.",
+        webBleUnavailable: "Web Bluetooth access is unavailable. Open this page over HTTPS (e.g. GitHub Pages) in Google Chrome or Bluefy on iOS.",
+        disconnected: "Disconnected from module.",
+        frame: "Frame: {value}",
+        hours: "ENGINE HOURS",
+        immoModeActive: "Mode: ACTIVE",
+        immoModeOff: "Mode: DISABLED",
+        immoModeUnknown: "Mode: --",
+        immoEnable: "Enable IMMO",
+        immoDisable: "Disable IMMO",
+        immoOff: "DISABLED (OFF)",
+        immoUnlocked: "UNLOCKED (BT SESSION OK)",
+        immoLocked: "LOCKED! (PIN REQUIRED)",
+        rpmAlarm: "ALARM",
+        fuelReserve: "LOW!",
+        fuelOk: "OK",
+        batteryLowOff: "LOW! (OFF)",
+        batteryCritical: "{value} (CRITICAL!)",
+        batteryLow: "{value} (LOW)",
+        firmwareUnknown: "Firmware BT: unknown",
+        firmwareVersion: "Firmware BT: {version}",
+        firmwareProtocolVersion: "Firmware BT: {version} ({protocol})",
+        settingsLoaded: "Controller settings loaded from flash.",
+        frameSent: "Command sent...",
+        alertScriptError: "Script error",
+        screenFullLog: "Screen mode: Full screen (status bar hidden)",
+        screenWindowLog: "Screen mode: Windowed (status bar visible)",
+        localUnitChanged: "Unit changed locally to °{unit} (connect BT to save to the controller).",
+        thresholdsInvalidEgt: "EGT alarm threshold must be between 100 and {max} °{unit}.",
+        thresholdsInvalidCht: "CHT alarm threshold must be between 50 and {max} °{unit}.",
+        thresholdsSaved: "Local thresholds saved: EGT={egt}°{unit}, CHT={cht}°{unit}",
+        resetLocalConfirm: "Restore local defaults (PIN: 1234, EGT: {egt}°{unit}, CHT: {cht}°{unit})?",
+        hoursReset: "Are you sure you want to reset the engine hours counter?",
+        pinInvalid: "ERROR: Invalid PIN!",
+        pinRejected: "Rejected by controller: Invalid PIN!",
+        vccInvalid: "ERROR: Invalid VCC threshold (range 0.00–25.00 V)!",
+        vccRejected: "Rejected by controller: VCC threshold must be between 0.00 and 25.00 V!",
+        engineRunning: "ERROR: Engine is running or an alarm is active!",
+        engineRunningRejected: "Rejected by controller: engine is running or an alarm is active!",
+        tempSavedF: "Success: Fahrenheit unit saved to controller!",
+        tempSavedC: "Success: Celsius unit saved to controller!",
+        powerOffStarting: "Success: Controller is entering Power OFF.",
+        otaStarted: "Wi-Fi OTA mode started (192.168.4.1).",
+        otaInstructions: "Wi-Fi OTA mode started!\n\n1. Connect your phone to Wi-Fi: {name}\n2. Wi-Fi password: 12345678\n3. Open in a browser: http://192.168.4.1",
+        sessionUnlocked: "Success: Bluetooth session unlocked with the correct PIN!",
+        immoEnabled: "Success: Immobilizer enabled!",
+        immoDisabled: "Success: Immobilizer disabled!",
+        pinChanged: "Success: PIN changed and saved!",
+        pinChangedAlert: "PIN successfully changed and saved: {pin}",
+        hoursCleared: "Success: Engine hours counter reset!",
+        configSaved: "Success: Parameter saved to controller flash!",
+        configLoaded: "Controller settings loaded from flash.",
+        clearDataConfirm: "Clear the chart and all saved flight samples?",
+        saveCsvError: "CSV save error: {message}",
+        powerOffConnect: "Connect to the module via Bluetooth first!",
+        powerOffZeroRpm: "Power OFF is only available when RPM = 0!",
+        powerOffConfirm: "Are you sure you want to power off the module?",
+        otaConfirm: "Start Wi-Fi OTA update mode?\n\nBluetooth will be disabled and the controller will create a Wi-Fi network (password: 12345678, address: http://192.168.4.1).",
+        enterPin: "Enter the current PIN!",
+        commandSendError: "Send error: {message}",
+        egtCsv: "EGT",
+        chtCsv: "CHT",
+        timeCsv: "Time",
+        alarmCsv: "Alarm",
+        reserveCsv: "Fuel",
+        engineHoursCsv: "EngineHours",
+        immoCsv: "IMMO",
+        batteryLabel: "BATTERY (VBAT)",
+        supplyLabel: "POWER (VCC)",
+        alarmLabel: "ALARM",
+        fuelLabel: "FUEL",
+        immoLabel: "IMMOBILIZER"
+      }
+    };
+
+    let currentLanguage = "pl";
+    let languagePreference = "auto";
+    let lastLogMessage = { key: "readyConnect", values: null };
+    let lastFirmwareMessage = { key: "firmwareUnknown", values: null };
+
+    function t(key, values) {
+      const languageTable = TRANSLATIONS[currentLanguage] || TRANSLATIONS.pl;
+      const template = languageTable[key] || TRANSLATIONS.pl[key] || key;
+      return template.replace(/\{(\w+)\}/g, function (match, name) {
+        return values && values[name] !== undefined ? String(values[name]) : match;
+      });
+    }
+
+    function setLogMessage(key, values) {
+      lastLogMessage = { key: key, values: values || null };
+      document.getElementById('rawLog').textContent = t(key, values);
+    }
+
+    function setFirmwareMessage(key, values) {
+      lastFirmwareMessage = { key: key, values: values || null };
+      document.getElementById('fwVersion').textContent = t(key, values);
+    }
+
+    function getSystemLanguage() {
+      const languages = navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || "pl"];
+      for (let i = 0; i < languages.length; i++) {
+        if (/^pl(?:-|$)/i.test(languages[i])) return "pl";
+        if (/^en(?:-|$)/i.test(languages[i])) return "en";
+      }
+      return "pl";
+    }
+
+    function applyLanguage(language) {
+      currentLanguage = language === "en" ? "en" : "pl";
+      document.documentElement.lang = currentLanguage;
+      document.title = t("documentTitle");
+
+      document.querySelectorAll("[data-i18n]").forEach(function (element) {
+        element.textContent = t(element.getAttribute("data-i18n"));
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function (element) {
+        element.placeholder = t(element.getAttribute("data-i18n-placeholder"));
+      });
+
+      const languageSelect = document.getElementById("languageSelect");
+      if (languageSelect) {
+        languageSelect.value = languagePreference;
+      }
+
+      applyTempUnitUi(tempUnit, false);
+      updateRecUi();
+      updatePowerOffButtonState();
+      document.getElementById("btnSound").textContent = soundEnabled ? t("soundOn") : t("soundOff");
+      document.getElementById("btnShowPin").textContent =
+        document.getElementById("inCurrentPin").type === "password" ? t("show") : t("hide");
+      if (lastTelemetryFrame) parseXctod(lastTelemetryFrame, true);
+      setLogMessage(lastLogMessage.key, lastLogMessage.values);
+      setFirmwareMessage(lastFirmwareMessage.key, lastFirmwareMessage.values);
+      drawChart();
+      if (immoEnabledState !== null) updateImmoUiFromConfig(immoEnabledState);
+      else document.getElementById("immoCfgBadge").textContent = t("immoModeUnknown");
+    }
+
+    function setLanguagePreference(preference) {
+      const value = preference === "pl" || preference === "en" ? preference : "auto";
+      languagePreference = value;
+      try {
+        localStorage.setItem(STORAGE_KEY_LANGUAGE, value);
+      } catch (e) { }
+      applyLanguage(value === "auto" ? getSystemLanguage() : value);
+    }
+
+    function loadLanguagePreference() {
+      languagePreference = "auto";
+      try {
+        const savedPreference = localStorage.getItem(STORAGE_KEY_LANGUAGE);
+        if (savedPreference === "pl" || savedPreference === "en" || savedPreference === "auto") {
+          languagePreference = savedPreference;
+        }
+      } catch (e) { }
+      applyLanguage(languagePreference === "auto" ? getSystemLanguage() : languagePreference);
+    }
 
     const APP_VERSION = "2.4.0";
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
@@ -769,9 +1189,7 @@
 
     function setScreenMode(mode) {
       applyScreenMode(mode);
-      document.getElementById('rawLog').textContent = (mode === "full")
-        ? "Tryb ekranu: Pełny ekran (ukryty pasek statusu)"
-        : "Tryb ekranu: Standardowe okno (widoczny pasek statusu)";
+      setLogMessage(mode === "full" ? "screenFullLog" : "screenWindowLog");
     }
 
     function isNativeApp() {
@@ -804,6 +1222,7 @@
     let nativeDeviceId = null;
 
     let rxBuffer = "";
+    let lastTelemetryFrame = null;
     let immoEnabledState = null;
     let currentRpm = null;
     let tempUnit = "C";
@@ -825,8 +1244,8 @@
         btnF.className = "secondary";
       }
 
-      document.getElementById('lblEgtAlarm').textContent = "Próg alarmu EGT (°" + tempUnit + "):";
-      document.getElementById('lblChtAlarm').textContent = "Próg alarmu CHT (°" + tempUnit + "):";
+      document.getElementById('lblEgtAlarm').textContent = t("egtThresholdLabel", { unit: tempUnit });
+      document.getElementById('lblChtAlarm').textContent = t("chtThresholdLabel", { unit: tempUnit });
 
       const egtInput = document.getElementById('inEgtAlarm');
       const chtInput = document.getElementById('inChtAlarm');
@@ -849,11 +1268,11 @@
       }
 
       if (tempUnit === "F") {
-        document.getElementById('legendEgt').innerHTML = '<i class="legend-dot" style="background: #ff4757;"></i>EGT (0–1500°F)';
-        document.getElementById('legendCht').innerHTML = '<i class="legend-dot" style="background: #ff8800;"></i>CHT (0–500°F)';
+        document.querySelector('#legendEgt span').textContent = t("egtLegendF");
+        document.querySelector('#legendCht span').textContent = t("chtLegendF");
       } else {
-        document.getElementById('legendEgt').innerHTML = '<i class="legend-dot" style="background: #ff4757;"></i>EGT (0–800°C)';
-        document.getElementById('legendCht').innerHTML = '<i class="legend-dot" style="background: #ff8800;"></i>CHT (0–250°C)';
+        document.querySelector('#legendEgt span').textContent = t("egtLegendC");
+        document.querySelector('#legendCht span').textContent = t("chtLegendC");
       }
 
       refreshTempLabels();
@@ -866,7 +1285,7 @@
       if (isBleConnected) {
         sendCmd("TEMP:" + newUnit);
       } else {
-        document.getElementById('rawLog').textContent = "Zmieniono jednostkę lokalnie na °" + newUnit + " (połącz BT, aby zapisać w ESP32).";
+        setLogMessage("localUnitChanged", { unit: newUnit });
       }
     }
 
@@ -879,10 +1298,10 @@
       isRecording = !isRecording;
       const btn = document.getElementById('btnRecToggle');
       if (isRecording) {
-        btn.textContent = "● Nagrywaj: WŁ.";
+        btn.textContent = t("recordOn");
         btn.className = "ok-btn";
       } else {
-        btn.textContent = "❚❚ Nagrywaj: PAUZA";
+        btn.textContent = t("recordOff");
         btn.className = "warn-btn";
       }
       updateRecUi();
@@ -893,18 +1312,18 @@
       const status = document.getElementById('recStatus');
       const count = flightLogs.length;
 
-      btnCsv.textContent = "Pobierz CSV (" + count + ")";
+      btnCsv.textContent = t("downloadCsv", { count: count });
       btnCsv.disabled = (count === 0);
 
       const durationSec = Math.round(count * 0.5);
       const mins = Math.floor(durationSec / 60);
       const secs = durationSec % 60;
-      const stateTxt = isRecording ? "Nagrywanie aktywne" : "Wstrzymano";
-      status.textContent = stateTxt + " | Zapisano: " + count + " próbek (~" + mins + "m " + secs + "s)";
+      const stateTxt = isRecording ? t("recordingActive") : t("recordingPaused");
+      status.textContent = t("recStatus", { state: stateTxt, count: count, minutes: mins, seconds: secs });
     }
 
     function clearFlightData() {
-      if (flightLogs.length > 0 && !confirm("Wyczyścić wykres oraz wszystkie zapisane próbki lotu?")) return;
+      if (flightLogs.length > 0 && !confirm(t("clearDataConfirm"))) return;
       chartHistory = [];
       flightLogs = [];
       updateRecUi();
@@ -973,7 +1392,7 @@
         ctx.fillStyle = "#94a3b8";
         ctx.font = "12px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Oczekiwanie na dane telemetryczne...", w / 2, h / 2 + 4);
+        ctx.fillText(t("chartWaiting"), w / 2, h / 2 + 4);
         return;
       }
 
@@ -1014,7 +1433,9 @@
     async function downloadCsv() {
       if (flightLogs.length === 0) return;
 
-      const header = "Czas;RPM;EGT_" + tempUnit + ";CHT_" + tempUnit + ";Alarm;Rezerwa;VBAT_V;VCC_V;Motogodziny;Immo\r\n";
+      const header = t("timeCsv") + ";RPM;" + t("egtCsv") + "_" + tempUnit + ";" +
+        t("chtCsv") + "_" + tempUnit + ";" + t("alarmCsv") + ";" + t("reserveCsv") +
+        ";VBAT_V;VCC_V;" + t("engineHoursCsv") + ";" + t("immoCsv") + "\r\n";
       const rows = flightLogs.map(function (r) { return r.join(';'); }).join('\r\n');
       const csvContent = "\uFEFF" + header + rows;
 
@@ -1038,7 +1459,7 @@
           });
           return;
         } catch (e) {
-          alert("Błąd zapisu CSV: " + e.message);
+          alert(t("saveCsvError", { message: e.message }));
           return;
         }
       }
@@ -1125,11 +1546,11 @@
       const btn = document.getElementById('btnSound');
       if (soundEnabled) {
         ensureAudioContext();
-        btn.textContent = "Alarm: WŁ.";
+        btn.textContent = t("soundOn");
         btn.className = "sound-btn ok-btn";
         playBeepPattern([{ freq: 1050, dur: 0.09, gap: 0.02, type: 'sine', vol: 0.18 }]);
       } else {
-        btn.textContent = "Alarm: WYŁ.";
+        btn.textContent = t("soundOff");
         btn.className = "sound-btn secondary";
       }
     }
@@ -1156,10 +1577,10 @@
 
       if (isBleConnected && isZeroRpm) {
         btn.disabled = false;
-        btn.textContent = "Power OFF";
+        btn.textContent = t("powerOff");
       } else {
         btn.disabled = true;
-        btn.textContent = isBleConnected ? "Power OFF (wymaga RPM = 0)" : "Power OFF (brak połączenia)";
+        btn.textContent = isBleConnected ? t("powerOffRpm") : t("powerOffDisconnected");
       }
     }
 
@@ -1206,8 +1627,9 @@
       const defCht = (tempUnit === "F") ? 410 : 210;
       const egtAlarm = parseInt(document.getElementById('inEgtAlarm').value, 10) || defEgt;
       const chtAlarm = parseInt(document.getElementById('inChtAlarm').value, 10) || defCht;
-      document.getElementById('unitT1').textContent = "°" + tempUnit + " (alarm " + egtAlarm + ")";
-      document.getElementById('unitT2').textContent = "°" + tempUnit + " (alarm " + chtAlarm + ")";
+      const alarmLabel = t("alarm").toLowerCase();
+      document.getElementById('unitT1').textContent = "°" + tempUnit + " (" + alarmLabel + " " + egtAlarm + ")";
+      document.getElementById('unitT2').textContent = "°" + tempUnit + " (" + alarmLabel + " " + chtAlarm + ")";
     }
 
     function saveTempThresholds() {
@@ -1218,11 +1640,11 @@
       const maxChtLimit = (tempUnit === "F") ? 750 : 400;
 
       if (isNaN(egtVal) || egtVal < 100 || egtVal > maxEgtLimit) {
-        alert("Próg alarmu EGT musi być z zakresu 100 – " + maxEgtLimit + " °" + tempUnit + ".");
+        alert(t("thresholdsInvalidEgt", { max: maxEgtLimit, unit: tempUnit }));
         return;
       }
       if (isNaN(chtVal) || chtVal < 50 || chtVal > maxChtLimit) {
-        alert("Próg alarmu CHT musi być z zakresu 50 – " + maxChtLimit + " °" + tempUnit + ".");
+        alert(t("thresholdsInvalidCht", { max: maxChtLimit, unit: tempUnit }));
         return;
       }
 
@@ -1232,13 +1654,15 @@
       } catch (e) { }
 
       refreshTempLabels();
-      document.getElementById('rawLog').textContent = "Zapisano progi lokalne: EGT=" + egtVal + "°" + tempUnit + ", CHT=" + chtVal + "°" + tempUnit;
+      setLogMessage("thresholdsSaved", {
+        egt: egtVal, cht: chtVal, unit: tempUnit
+      });
     }
 
     function resetLocalSettings() {
       const defEgt = (tempUnit === "F") ? 1202 : 650;
       const defCht = (tempUnit === "F") ? 410 : 210;
-      if (!confirm("Przywrócić domyślne ustawienia lokalne (PIN: 1234, EGT: " + defEgt + "°" + tempUnit + ", CHT: " + defCht + "°" + tempUnit + ")?")) return;
+      if (!confirm(t("resetLocalConfirm", { egt: defEgt, cht: defCht, unit: tempUnit }))) return;
       document.getElementById('inCurrentPin').value = "1234";
       document.getElementById('inEgtAlarm').value = String(defEgt);
       document.getElementById('inChtAlarm').value = String(defCht);
@@ -1251,10 +1675,10 @@
       const btn = document.getElementById('btnShowPin');
       if (inp.type === "password") {
         inp.type = "text";
-        btn.textContent = "Ukryj";
+        btn.textContent = t("hide");
       } else {
         inp.type = "password";
-        btn.textContent = "Pokaż";
+        btn.textContent = t("show");
       }
     }
 
@@ -1278,12 +1702,12 @@
 
     function updateHoursDisplay(val) {
       if (val === "--" || val === null || val === undefined) {
-        document.getElementById('boxHours').innerHTML = "<span>MOTOGODZINY</span>--";
+        document.getElementById('boxHours').innerHTML = "<span>" + t("hours") + "</span>--";
         return;
       }
       const strVal = String(val).trim();
       const formattedTime = strVal.indexOf(':') !== -1 ? strVal : formatSecondsToDHMS(strVal);
-      document.getElementById('boxHours').innerHTML = "<span>MOTOGODZINY</span>" + formattedTime;
+      document.getElementById('boxHours').innerHTML = "<span>" + t("hours") + "</span>" + formattedTime;
     }
 
     function updateImmoUiFromConfig(isEnabled) {
@@ -1292,14 +1716,14 @@
       const toggleBtn = document.getElementById('btnImmoToggle');
 
       if (isEnabled) {
-        cfgBadge.textContent = "Tryb: AKTYWNY";
+        cfgBadge.textContent = t("immoModeActive");
         cfgBadge.style.color = "var(--orange-light)";
-        toggleBtn.textContent = "Wyłącz IMMO";
+        toggleBtn.textContent = t("immoDisable");
         toggleBtn.className = "danger-btn";
       } else {
-        cfgBadge.textContent = "Tryb: WYŁĄCZONY";
+        cfgBadge.textContent = t("immoModeOff");
         cfgBadge.style.color = "var(--muted)";
-        toggleBtn.textContent = "Włącz IMMO";
+        toggleBtn.textContent = t("immoEnable");
         toggleBtn.className = "ok-btn";
       }
     }
@@ -1307,15 +1731,15 @@
     function updateImmoStatusBadge(statusRaw) {
       const boxImmo = document.getElementById('boxImmo');
       if (statusRaw === "OFF") {
-        boxImmo.innerHTML = "<span>IMMOBILIZER</span>WYŁĄCZONY (OFF)";
+        boxImmo.innerHTML = "<span>" + t("immoLabel") + "</span>" + t("immoOff");
         boxImmo.className = "badge full-width";
         if (immoEnabledState !== false) updateImmoUiFromConfig(false);
       } else if (statusRaw === "UNLOCKED") {
-        boxImmo.innerHTML = "<span>IMMOBILIZER</span>ODBLOKOWANY (SESJA BT OK)";
+        boxImmo.innerHTML = "<span>" + t("immoLabel") + "</span>" + t("immoUnlocked");
         boxImmo.className = "badge full-width state-ok";
         if (immoEnabledState !== true) updateImmoUiFromConfig(true);
       } else if (statusRaw === "LOCKED") {
-        boxImmo.innerHTML = "<span>IMMOBILIZER</span>ZABLOKOWANY! (WYMAGA PIN)";
+        boxImmo.innerHTML = "<span>" + t("immoLabel") + "</span>" + t("immoLocked");
         boxImmo.className = "badge full-width state-alarm";
         if (immoEnabledState !== true) updateImmoUiFromConfig(true);
       } else {
@@ -1363,10 +1787,10 @@
       isBleConnected = true;
       hideBanner();
       const btn = document.getElementById('btnConnect');
-      btn.textContent = "Rozłącz";
+      btn.textContent = t("disconnect");
       btn.classList.add('disconnect');
       document.getElementById('appHeader').textContent = deviceName || "PPG MotoManager";
-      document.getElementById('rawLog').textContent = "Połączono z: " + (deviceName || "Moduł BLE");
+      setLogMessage("connectedTo", { name: deviceName || t("bleModule") });
       updatePowerOffButtonState();
 
       if (isNativeApp() && window.Capacitor.Plugins.KeepAwake) {
@@ -1386,7 +1810,7 @@
       if (isNativeApp()) {
         const BlePlugin = getNativeBlePlugin();
         if (!BlePlugin) {
-          showBanner("<b>Błąd wtyczki:</b> Nie znaleziono wtyczki Capacitor BluetoothLe.");
+          showBanner("<b>" + t("blePluginMissing") + "</b>");
           return;
         }
 
@@ -1421,7 +1845,7 @@
           await stopScanAndClose();
           try {
             nativeDeviceId = device.deviceId;
-            document.getElementById('rawLog').textContent = "Łączenie z: " + device.name;
+            setLogMessage("connectingTo", { name: device.name });
 
             await BlePlugin.connect({ deviceId: nativeDeviceId });
 
@@ -1454,8 +1878,8 @@
             setConnectedUi(device.name);
           } catch (err) {
             const msg = (err && err.message) ? err.message : String(err);
-            document.getElementById('rawLog').textContent = "Błąd BLE: " + msg;
-            showBanner("<b>Błąd połączenia:</b> " + msg);
+            setLogMessage("bleError", { message: msg });
+            showBanner("<b>" + t("bleConnectionError", { message: "" }) + "</b>" + msg);
           }
         };
 
@@ -1485,7 +1909,7 @@
           await BlePlugin.initialize({ androidNeverForLocation: false });
 
           listEl.innerHTML = "";
-          statusEl.textContent = "Skanowanie urządzeń BLE (kliknij swój moduł)...";
+          statusEl.textContent = t("scanDevices");
           modal.style.display = "flex";
           btnClose.onclick = stopScanAndClose;
 
@@ -1508,22 +1932,22 @@
               isScanning = false;
               try { await BlePlugin.stopLEScan(); } catch (e) { }
               statusEl.textContent = foundDevices.size > 0
-                ? "Zakończono skanowanie. Wybierz urządzenie:"
-                : "Nie znaleziono urządzeń. Sprawdź czy GPS i moduł są włączone.";
+                ? t("scanFinished")
+                : t("scanNotFound");
             }
           }, 8000);
 
         } catch (err) {
           await stopScanAndClose();
           const msg = (err && err.message) ? err.message : String(err);
-          document.getElementById('rawLog').textContent = "Błąd BLE: " + msg;
-          showBanner("<b>Błąd skanowania BLE:</b> " + msg);
+          setLogMessage("bleError", { message: msg });
+          showBanner("<b>" + t("bleScanError", { message: "" }) + "</b>" + msg);
         }
         return;
       }
 
       if (!navigator.bluetooth) {
-        showBanner("<b>Brak Web Bluetooth!</b> Otwórz stronę przez HTTPS w Chrome lub w aplikacji mobilnej.");
+        showBanner("<b>" + t("webBleMissing") + "</b>");
         return;
       }
 
@@ -1534,7 +1958,7 @@
       }
 
       try {
-        document.getElementById('rawLog').textContent = "Skanowanie urządzeń BLE...";
+        setLogMessage("scanInProgress");
         bleDevice = await navigator.bluetooth.requestDevice({
           filters: [{ services: [SERVICE_UUID] }]
         });
@@ -1554,7 +1978,7 @@
 
         setConnectedUi(bleDevice.name);
       } catch (err) {
-        document.getElementById('rawLog').textContent = "Błąd BLE: " + err.message;
+        setLogMessage("bleError", { message: err.message });
       }
     }
 
@@ -1563,6 +1987,7 @@
       nativeDeviceId = null;
       rxCharacteristic = null;
       rxBuffer = "";
+      lastTelemetryFrame = null;
       immoEnabledState = null;
       currentRpm = null;
 
@@ -1572,7 +1997,7 @@
 
       document.getElementById('appHeader').textContent = "PPG MotoManager";
       const btn = document.getElementById('btnConnect');
-      btn.textContent = "Połącz BT";
+      btn.textContent = t("connect");
       btn.classList.remove('disconnect');
       updatePowerOffButtonState();
 
@@ -1580,27 +2005,27 @@
       updateGauge('arcT1', 'valT1', '--', 750, 600, 650, 'cardT1');
       updateGauge('arcT2', 'valT2', '--', 250, 185, 210, 'cardT2');
 
-      document.getElementById('boxAlarm').innerHTML = "<span>ALARM</span>--";
+      document.getElementById('boxAlarm').innerHTML = "<span>" + t("alarmLabel") + "</span>--";
       document.getElementById('boxAlarm').className = "badge";
 
-      document.getElementById('boxFuel').innerHTML = "<span>PALIWO</span>--";
+      document.getElementById('boxFuel').innerHTML = "<span>" + t("fuelLabel") + "</span>--";
       document.getElementById('boxFuel').className = "badge";
 
-      document.getElementById('boxBat').innerHTML = "<span>BATERIA (VBAT)</span>--";
+      document.getElementById('boxBat').innerHTML = "<span>" + t("batteryLabel") + "</span>--";
       document.getElementById('boxBat').className = "badge";
 
-      document.getElementById('boxVcc').innerHTML = "<span>ZASILANIE (VCC)</span>--";
+      document.getElementById('boxVcc').innerHTML = "<span>" + t("supplyLabel") + "</span>--";
       document.getElementById('boxVcc').className = "badge";
 
       updateHoursDisplay('--');
 
-      document.getElementById('boxImmo').innerHTML = "<span>IMMOBILIZER</span>--";
+      document.getElementById('boxImmo').innerHTML = "<span>" + t("immoLabel") + "</span>--";
       document.getElementById('boxImmo').className = "badge full-width";
 
-      document.getElementById('immoCfgBadge').textContent = "Tryb: --";
+      document.getElementById('immoCfgBadge').textContent = t("immoModeUnknown");
       document.getElementById('immoCfgBadge').style.color = "var(--muted)";
-      document.getElementById('fwVersion').textContent = "Firmware BT: nieznany";
-      document.getElementById('rawLog').textContent = "Rozłączono z modułem.";
+      setFirmwareMessage("firmwareUnknown");
+      setLogMessage("disconnected");
     }
 
     function processIncomingText(chunk) {
@@ -1617,49 +2042,51 @@
         } else if (line.indexOf("$VER") === 0) {
           const vParts = line.split(',');
           if (vParts.length >= 3) {
-            document.getElementById('fwVersion').textContent = "Firmware BT: " + vParts[1] + " (" + vParts[2] + ")";
+            setFirmwareMessage("firmwareProtocolVersion", {
+              version: vParts[1], protocol: vParts[2]
+            });
           }
         } else if (line.indexOf("$ERR,BAD_PIN") === 0) {
-          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowy kod PIN!";
-          alert("Odrzucono przez ESP32: Nieprawidłowy kod PIN!");
+          setLogMessage("pinInvalid");
+          alert(t("pinRejected"));
         } else if (line.indexOf("$ERR,INVALID_VCC_VAL") === 0) {
-          document.getElementById('rawLog').textContent = "BŁĄD: Nieprawidłowa wartość progu VCC (zakres 0.00 - 25.00 V)!";
-          alert("Odrzucono przez ESP32: Próg VCC musi mieścić się w zakresie 0.00 - 25.00 V!");
+          setLogMessage("vccInvalid");
+          alert(t("vccRejected"));
         } else if (line.indexOf("$ERR,ENGINE_RUNNING") === 0) {
-          document.getElementById('rawLog').textContent = "BŁĄD: Silnik pracuje lub aktywny alarm!";
-          alert("Odrzucono przez ESP32: silnik pracuje lub aktywny jest alarm!");
+          setLogMessage("engineRunning");
+          alert(t("engineRunningRejected"));
         } else if (line.indexOf("$OK,TEMP_F") === 0) {
           applyTempUnitUi("F", false);
-          document.getElementById('rawLog').textContent = "Sukces: Zapisano jednostkę temperatury °F w ESP32!";
+          setLogMessage("tempSavedF");
         } else if (line.indexOf("$OK,TEMP_C") === 0) {
           applyTempUnitUi("C", false);
-          document.getElementById('rawLog').textContent = "Sukces: Zapisano jednostkę temperatury °C w ESP32!";
+          setLogMessage("tempSavedC");
         } else if (line.indexOf("$OK,POWEROFF") === 0 || line.indexOf("$OK,POWER_OFF") === 0) {
-          document.getElementById('rawLog').textContent = "Sukces: Moduł ESP32 przechodzi w stan Power OFF.";
+          setLogMessage("powerOffStarting");
         } else if (line.indexOf("$OK,OTA_WIFI_START") === 0) {
           const apName = document.getElementById('inName').value.trim() || "MotoManager";
-          document.getElementById('rawLog').textContent = "Uruchomiono tryb Wi-Fi OTA (192.168.4.1).";
-          alert("Tryb Wi-Fi OTA uruchomiony!\n\n1. Połącz telefon z siecią Wi-Fi: " + apName + "\n2. Hasło Wi-Fi: 12345678\n3. Otwórz w przeglądarce: http://192.168.4.1");
+          setLogMessage("otaStarted");
+          alert(t("otaInstructions", { name: apName }));
         } else if (line.indexOf("$OK,AUTHENTICATED") === 0) {
-          document.getElementById('rawLog').textContent = "Sukces: Sesja BT odblokowana poprawnym PIN-em!";
+          setLogMessage("sessionUnlocked");
         } else if (line.indexOf("$OK,IMMO_ON") === 0) {
           updateImmoUiFromConfig(true);
-          document.getElementById('rawLog').textContent = "Sukces: Immobilizer WŁĄCZONY!";
+          setLogMessage("immoEnabled");
         } else if (line.indexOf("$OK,IMMO_OFF") === 0) {
           updateImmoUiFromConfig(false);
-          document.getElementById('rawLog').textContent = "Sukces: Immobilizer WYŁĄCZONY!";
+          setLogMessage("immoDisabled");
         } else if (line.indexOf("$OK,PIN_CHANGED") === 0) {
           const newPin = document.getElementById('inNewPin').value.trim();
           document.getElementById('inCurrentPin').value = newPin;
           savePinToStorage();
           document.getElementById('inNewPin').value = "";
-          document.getElementById('rawLog').textContent = "Sukces: Kod PIN został zmieniony i zapamiętany!";
-          alert("Kod PIN został pomyślnie zmieniony i zapamiętany: " + newPin);
+          setLogMessage("pinChanged");
+          alert(t("pinChangedAlert", { pin: newPin }));
         } else if (line.indexOf("$OK,HOURS_RESET") === 0) {
           updateHoursDisplay(0);
-          document.getElementById('rawLog').textContent = "Sukces: Wyzerowano licznik motogodzin!";
+          setLogMessage("hoursCleared");
         } else if (line.indexOf("$OK,SAVED") === 0) {
-          document.getElementById('rawLog').textContent = "Sukces: Zapisano parametr w pamięci Flash ESP32!";
+          setLogMessage("configSaved");
         }
       }
     }
@@ -1679,10 +2106,10 @@
       if (parts.length >= 8) updateHoursDisplay(parts[7]);
       if (parts.length >= 9) updateImmoUiFromConfig(parts[8].trim() === "1");
       if (parts.length >= 11) {
-        document.getElementById('fwVersion').textContent = "Firmware BT: " + parts[9].trim();
+        setFirmwareMessage("firmwareVersion", { version: parts[9].trim() });
         document.getElementById('inVcc').value = parts[10].trim();
       } else if (parts.length === 10) {
-        document.getElementById('fwVersion').textContent = "Firmware BT: " + parts[9].trim();
+        setFirmwareMessage("firmwareVersion", { version: parts[9].trim() });
       }
       if (parts.length >= 12) {
         const espUnit = parts[11].trim().toUpperCase();
@@ -1691,11 +2118,14 @@
         }
       }
 
-      document.getElementById('rawLog').textContent = "Wczytano ustawienia z pamięci Flash ESP32!";
+      setLogMessage("configLoaded");
     }
 
-    function parseXctod(sentence) {
-      document.getElementById('rawLog').textContent = "Ramka: " + sentence;
+    function parseXctod(sentence, refreshOnly) {
+      if (!refreshOnly) {
+        lastTelemetryFrame = sentence;
+        setLogMessage("frame", { value: sentence });
+      }
       const parts = sentence.split(',');
       if (parts.length < 8) return;
 
@@ -1735,18 +2165,20 @@
       updateGauge('arcT2', 'valT2', t2, chtMaxScale, chtWarnThreshold, chtAlarmThreshold, 'cardT2');
 
       const boxAlarm = document.getElementById('boxAlarm');
-      boxAlarm.innerHTML = "<span>ALARM</span>" + alarm;
+      boxAlarm.innerHTML = "<span>" + t("alarmLabel") + "</span>" + alarm;
       boxAlarm.className = (alarm === "ALARM") ? "badge state-alarm" : "badge state-ok";
 
       const isRpmAlarm = (!isNaN(rpm) && rpm >= rpmAlarmThreshold) || (alarm === "ALARM");
       const isTempAlarm = (typeof t1 === 'number' && t1 >= egtAlarmThreshold) || (typeof t2 === 'number' && t2 >= chtAlarmThreshold);
 
-      if (isRpmAlarm) triggerAlarmSound('RPM');
-      else if (isTempAlarm) triggerAlarmSound('TEMP');
+      if (!refreshOnly) {
+        if (isRpmAlarm) triggerAlarmSound('RPM');
+        else if (isTempAlarm) triggerAlarmSound('TEMP');
+      }
 
       const boxFuel = document.getElementById('boxFuel');
-      const fuelText = (fuel === "REZERWA") ? "REZERWA!" : "OK";
-      boxFuel.innerHTML = "<span>PALIWO</span>" + fuelText;
+      const fuelText = (fuel === "REZERWA") ? t("fuelReserve") : t("fuelOk");
+      boxFuel.innerHTML = "<span>" + t("fuelLabel") + "</span>" + fuelText;
       boxFuel.className = (fuel === "REZERWA") ? "badge state-warn" : "badge state-ok";
 
       const boxBat = document.getElementById('boxBat');
@@ -1755,30 +2187,30 @@
       const vbatWarnMargin = 0.25;
 
       if (bat === "LOW_BAT") {
-        boxBat.innerHTML = "<span>BATERIA (VBAT)</span>NISKA! (OFF)";
+        boxBat.innerHTML = "<span>" + t("batteryLabel") + "</span>" + t("batteryLowOff");
         boxBat.className = "badge state-alarm";
-        if (!isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
+        if (!refreshOnly && !isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
       } else if (!isNaN(batNum)) {
         if (batNum <= vbatCutoff + 0.05) {
-          boxBat.innerHTML = "<span>BATERIA (VBAT)</span>" + bat + " (KRYT.!)";
+          boxBat.innerHTML = "<span>" + t("batteryLabel") + "</span>" + t("batteryCritical", { value: bat });
           boxBat.className = "badge state-alarm";
-          if (!isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
+          if (!refreshOnly && !isRpmAlarm && !isTempAlarm) triggerAlarmSound('VBAT');
         } else if (batNum <= vbatCutoff + vbatWarnMargin) {
-          boxBat.innerHTML = "<span>BATERIA (VBAT)</span>" + bat + " (NISKA)";
+          boxBat.innerHTML = "<span>" + t("batteryLabel") + "</span>" + t("batteryLow", { value: bat });
           boxBat.className = "badge state-warn";
         } else {
-          boxBat.innerHTML = "<span>BATERIA (VBAT)</span>" + bat;
+          boxBat.innerHTML = "<span>" + t("batteryLabel") + "</span>" + bat;
           boxBat.className = "badge state-ok";
         }
       } else {
-        boxBat.innerHTML = "<span>BATERIA (VBAT)</span>" + bat;
+        boxBat.innerHTML = "<span>" + t("batteryLabel") + "</span>" + bat;
         boxBat.className = "badge";
       }
 
       const boxVcc = document.getElementById('boxVcc');
-      boxVcc.innerHTML = "<span>ZASILANIE (VCC)</span>" + vcc;
+      boxVcc.innerHTML = "<span>" + t("supplyLabel") + "</span>" + vcc;
       const vccNum = parseFloat(vcc);
-      const vccThresh = parseFloat(document.getElementById('inVcc').value) || 7.0;
+      const vccThresh = parseFloat(document.getElementById('inVcc').value) || 11.0;
       if (!isNaN(vccNum)) boxVcc.className = (vccNum >= vccThresh) ? "badge state-ok" : "badge state-warn";
       else boxVcc.className = "badge";
 
@@ -1787,45 +2219,45 @@
 
       const engineTimeVal = (parts.length >= 9) ? parts[8].trim() : "";
       const immoVal = (parts.length >= 10) ? parts[9].trim() : "";
-      recordTelemetrySample(rpm, t1, t2, alarm, fuel, bat, vcc, engineTimeVal, immoVal);
+      if (!refreshOnly) recordTelemetrySample(rpm, t1, t2, alarm, fuel, bat, vcc, engineTimeVal, immoVal);
     }
 
     function confirmPowerOff() {
       if (!isBleConnected) {
-        alert("Najpierw połącz się z modułem przez Bluetooth!");
+        alert(t("powerOffConnect"));
         return;
       }
       if (currentRpm !== 0) {
-        alert("Wyłączenie zasilania (Power OFF) jest możliwe tylko przy RPM = 0!");
+        alert(t("powerOffZeroRpm"));
         return;
       }
-      if (confirm("Czy na pewno chcesz wyłączyć zasilanie modułu (Power OFF)?")) sendCmd('POWEROFF');
+      if (confirm(t("powerOffConfirm"))) sendCmd('POWEROFF');
     }
 
     function confirmResetHours() {
-      if (confirm("Czy na pewno chcesz wyzerować licznik motogodzin silnika?")) sendCmd('RESET_HOURS');
+      if (confirm(t("hoursReset"))) sendCmd('RESET_HOURS');
     }
 
     function confirmStartOta() {
       if (!isBleConnected) {
-        alert("Najpierw połącz się z modułem przez Bluetooth!");
+        alert(t("powerOffConnect"));
         return;
       }
-      if (confirm("Czy uruchomić tryb aktualizacji Wi-Fi OTA?\n\nBluetooth zostanie wyłączony, a ESP32 utworzy sieć Wi-Fi (hasło: 12345678, adres: http://192.168.4.1).")) {
+      if (confirm(t("otaConfirm"))) {
         sendCmd('OTA');
       }
     }
 
     async function sendCmd(cmdString, silent) {
       if (!isBleConnected) {
-        if (!silent) alert("Najpierw połącz się z modułem przez Bluetooth!");
+        if (!silent) alert(t("powerOffConnect"));
         return;
       }
       let payload = cmdString;
       if (cmdString !== "GET_CFG" && cmdString !== "VER") {
         const pin = document.getElementById('inCurrentPin').value.trim();
         if (!pin) {
-          if (!silent) alert("Wpisz aktualny kod PIN!");
+          if (!silent) alert(t("enterPin"));
           return;
         }
         payload = "PIN:" + pin + ":" + cmdString;
@@ -1846,9 +2278,11 @@
           const encoder = new TextEncoder('utf-8');
           await rxCharacteristic.writeValue(encoder.encode(fullPayload));
         }
-        document.getElementById('rawLog').textContent = "Wysłano komendę...";
+        setLogMessage("frameSent");
       } catch (err) {
-        if (!silent) alert("Błąd wysyłania: " + ((err && err.message) ? err.message : err));
+        if (!silent) alert(t("commandSendError", {
+          message: (err && err.message) ? err.message : err
+        }));
       }
     }
 
@@ -1861,15 +2295,25 @@
       document.getElementById('btnDownloadCsv').addEventListener('click', downloadCsv);
       document.getElementById('appVersion').textContent = "App: " + APP_VERSION;
 
+      loadLanguagePreference();
       loadLocalSettings();
       updatePowerOffButtonState();
       updateGauge('arcRpm', 'valRpm', '--', 6000, 4500, 5500);
       drawChart();
       window.addEventListener('resize', drawChart);
+      window.addEventListener('languagechange', function () {
+        const languageSelect = document.getElementById('languageSelect');
+        if (languageSelect && languagePreference === "auto") {
+          applyLanguage(getSystemLanguage());
+        }
+      });
 
       if (!isNativeApp() && !navigator.bluetooth) {
-        showBanner("<b>Brak dostępu do Web Bluetooth!</b><br>W przeglądarce plik musi być otwarty przez <b>HTTPS</b> (np. GitHub Pages) w Google Chrome lub aplikacji Bluefy na iOS.");
+        showBanner("<b>" + t("webBleUnavailable") + "</b>");
       }
+      setLogMessage("readyConnect");
+      setFirmwareMessage("firmwareUnknown");
+      document.getElementById('immoCfgBadge').textContent = t("immoModeUnknown");
     });
   </script>
 </body>
