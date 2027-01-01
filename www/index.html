@@ -342,40 +342,70 @@
       text-align: right;
     }
 
-    .cfg-row select {
+    button.language-picker-button {
       width: 190px;
-      min-width: 0;
-      padding: 10px 36px 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: var(--card-inner);
-      color: var(--text);
+      position: relative;
+      padding: 10px 34px 10px 12px;
+      text-align: left;
       font-size: 0.9rem;
       font-weight: 600;
-      color-scheme: dark;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2300c8ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
     }
 
-    .cfg-row select:hover {
-      border-color: var(--accent);
-      background-color: #141e28;
+    button.language-picker-button::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: translateY(-70%) rotate(45deg);
     }
 
-    .cfg-row select:focus-visible {
+    button.language-picker-button:focus-visible {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(0, 200, 255, 0.18);
     }
 
-    .cfg-row select option {
+    .language-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 12px;
       background: var(--card-inner);
       color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      text-align: left;
+      gap: 12px;
+    }
+
+    .language-option.selected {
+      border-color: var(--orange);
+    }
+
+    .language-option-copy {
+      min-width: 0;
+    }
+
+    .language-option-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .language-option-description {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    .language-option-check {
+      color: var(--accent);
+      font-size: 0.85rem;
+      white-space: nowrap;
     }
 
     .cfg-row button {
@@ -516,6 +546,23 @@
     </div>
   </div>
 
+  <div id="languageModal" role="dialog" aria-modal="true" aria-labelledby="languageModalTitle"
+    aria-describedby="languageModalStatus"
+    style="display:none; position:fixed; inset:0; background:rgba(11,16,22,0.88); z-index:9999; padding:16px; align-items:center; justify-content:center;">
+    <div
+      style="background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:420px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.7);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="languageModalTitle" data-i18n="languagePickerTitle"
+          style="margin:0; font-size:1rem; color:var(--accent);">Wybierz język aplikacji</h3>
+        <button id="btnCloseLanguageModal" type="button" class="secondary" data-i18n="cancel">Anuluj</button>
+      </div>
+      <div id="languageModalStatus" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"
+        data-i18n="languagePickerSubtitle">Wybierz język lub pozostaw automatyczny wybór systemowy.</div>
+      <div id="languageOptionList"
+        style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <div class="header">
     <h1 id="appHeader">PPG MotoManager</h1>
     <div class="header-actions">
@@ -625,12 +672,10 @@
       </div>
 
       <div class="cfg-row">
-        <label for="languageSelect" data-i18n="languageLabel">Język aplikacji:</label>
-        <select id="languageSelect" onchange="setLanguagePreference(this.value)">
-          <option value="auto" data-i18n="languageAuto">Automatycznie (język systemu)</option>
-          <option value="pl">Polski</option>
-          <option value="en">English</option>
-        </select>
+        <label id="languagePickerLabel" data-i18n="languageLabel">Język aplikacji:</label>
+        <button id="btnLanguagePicker" class="secondary language-picker-button" type="button"
+          aria-haspopup="dialog" aria-controls="languageModal"
+          aria-labelledby="languagePickerLabel languagePickerValue"><span id="languagePickerValue"></span></button>
       </div>
 
       <div class="cfg-row pin-box">
@@ -739,7 +784,7 @@
     <div id="rawLog" class="log-box"></div>
 
     <div class="footer-ver">
-      <div id="appVersion">App: 2.4.0</div>
+      <div id="appVersion">App: 2.5.0</div>
       <div id="fwVersion"></div>
     </div>
   </div>
@@ -798,6 +843,15 @@
         defaults: "Domyślne",
         languageLabel: "Język aplikacji:",
         languageAuto: "Automatycznie (język systemu)",
+        languagePickerTitle: "Wybierz język aplikacji",
+        languagePickerSubtitle: "Wybierz język lub pozostaw automatyczny wybór systemowy.",
+        languagePolish: "Polski",
+        languageEnglish: "Angielski",
+        languageAutoSelected: "Automatycznie · {language}",
+        languageAutoDescription: "Dopasuj język do języka systemu ({language}).",
+        languagePolishDescription: "Ustaw język aplikacji na polski.",
+        languageEnglishDescription: "Ustaw język aplikacji na angielski.",
+        languageSelected: "AKTYWNY",
         bluetoothPlaceholder: "PPG_Engine",
         newPinPlaceholder: "Nowy PIN",
         savedPin: "Zapamiętany PIN (auto-zapis):",
@@ -954,6 +1008,15 @@
         defaults: "Defaults",
         languageLabel: "App language:",
         languageAuto: "Automatic (system language)",
+        languagePickerTitle: "Choose app language",
+        languagePickerSubtitle: "Choose a language or keep automatic system selection.",
+        languagePolish: "Polish",
+        languageEnglish: "English",
+        languageAutoSelected: "Automatic · {language}",
+        languageAutoDescription: "Use the system language ({language}).",
+        languagePolishDescription: "Set the app language to Polish.",
+        languageEnglishDescription: "Set the app language to English.",
+        languageSelected: "ACTIVE",
         bluetoothPlaceholder: "PPG_Engine",
         newPinPlaceholder: "New PIN",
         savedPin: "Saved PIN (auto-save):",
@@ -1092,6 +1155,75 @@
       document.getElementById('fwVersion').textContent = t(key, values);
     }
 
+    function getLanguageName(language) {
+      return t(language === "pl" ? "languagePolish" : "languageEnglish");
+    }
+
+    function updateLanguagePickerButton() {
+      const label = document.getElementById("languagePickerValue");
+      if (!label) return;
+      label.textContent = languagePreference === "auto"
+        ? t("languageAutoSelected", { language: getLanguageName(currentLanguage) })
+        : getLanguageName(languagePreference);
+    }
+
+    function renderLanguageOptions() {
+      const list = document.getElementById("languageOptionList");
+      while (list.firstChild) list.removeChild(list.firstChild);
+
+      const options = [
+        {
+          value: "auto",
+          label: t("languageAuto"),
+          description: t("languageAutoDescription", { language: getLanguageName(currentLanguage) })
+        },
+        { value: "pl", label: t("languagePolish"), description: t("languagePolishDescription") },
+        { value: "en", label: t("languageEnglish"), description: t("languageEnglishDescription") }
+      ];
+
+      options.forEach(function (option) {
+        const isSelected = languagePreference === option.value;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "language-option" + (isSelected ? " selected" : "");
+        button.setAttribute("aria-pressed", String(isSelected));
+
+        const copy = document.createElement("div");
+        copy.className = "language-option-copy";
+        const title = document.createElement("div");
+        title.className = "language-option-title";
+        title.textContent = option.label;
+        const description = document.createElement("div");
+        description.className = "language-option-description";
+        description.textContent = option.description;
+        copy.appendChild(title);
+        copy.appendChild(description);
+        button.appendChild(copy);
+
+        const state = document.createElement("span");
+        state.className = "language-option-check";
+        state.textContent = isSelected ? "✓ " + t("languageSelected") : "";
+        button.appendChild(state);
+        button.addEventListener("click", function () {
+          setLanguagePreference(option.value);
+          closeLanguagePicker();
+        });
+        list.appendChild(button);
+      });
+    }
+
+    function openLanguagePicker() {
+      renderLanguageOptions();
+      document.getElementById("languageModal").style.display = "flex";
+      const firstOption = document.querySelector("#languageOptionList button");
+      if (firstOption) firstOption.focus();
+    }
+
+    function closeLanguagePicker() {
+      document.getElementById("languageModal").style.display = "none";
+      document.getElementById("btnLanguagePicker").focus();
+    }
+
     function getSystemLanguage() {
       const languages = navigator.languages && navigator.languages.length
         ? navigator.languages
@@ -1115,10 +1247,7 @@
         element.placeholder = t(element.getAttribute("data-i18n-placeholder"));
       });
 
-      const languageSelect = document.getElementById("languageSelect");
-      if (languageSelect) {
-        languageSelect.value = languagePreference;
-      }
+      updateLanguagePickerButton();
 
       applyTempUnitUi(tempUnit, false);
       updateRecUi();
@@ -1132,6 +1261,8 @@
       drawChart();
       if (immoEnabledState !== null) updateImmoUiFromConfig(immoEnabledState);
       else document.getElementById("immoCfgBadge").textContent = t("immoModeUnknown");
+      const languageModal = document.getElementById("languageModal");
+      if (languageModal.style.display === "flex") renderLanguageOptions();
     }
 
     function setLanguagePreference(preference) {
@@ -2319,6 +2450,16 @@
       document.getElementById('btnClearData').addEventListener('click', clearFlightData);
       document.getElementById('btnRecToggle').addEventListener('click', toggleRecording);
       document.getElementById('btnDownloadCsv').addEventListener('click', downloadCsv);
+      document.getElementById('btnLanguagePicker').addEventListener('click', openLanguagePicker);
+      document.getElementById('btnCloseLanguageModal').addEventListener('click', closeLanguagePicker);
+      document.getElementById('languageModal').addEventListener('click', function (event) {
+        if (event.target === this) closeLanguagePicker();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === "Escape" && document.getElementById('languageModal').style.display === "flex") {
+          closeLanguagePicker();
+        }
+      });
       document.getElementById('appVersion').textContent = "App: " + APP_VERSION;
 
       loadLanguagePreference();
@@ -2328,8 +2469,7 @@
       drawChart();
       window.addEventListener('resize', drawChart);
       window.addEventListener('languagechange', function () {
-        const languageSelect = document.getElementById('languageSelect');
-        if (languageSelect && languagePreference === "auto") {
+        if (languagePreference === "auto") {
           applyLanguage(getSystemLanguage());
         }
       });
