@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="PPG MotoManager">
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>PPG MotoManager BLE</title>
   <style>
     :root {
@@ -29,7 +29,13 @@
       --ok: #2ed573;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
-    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
     
     .alert-banner {
       display: none; background: rgba(255, 71, 87, 0.18); border: 1px solid var(--danger);
@@ -257,6 +263,13 @@
         <input type="number" id="inChtAlarm" value="210" min="50" max="1000" step="5">
         <button type="button" onclick="saveTempThresholds()">Zapisz</button>
       </div>
+      <div class="cfg-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+        <label>Tryb wyświetlania ekranu:</label>
+        <div class="unit-toggle">
+          <button id="btnScreenBox" class="cyan-btn" type="button" onclick="setScreenMode('box')">Okno</button>
+          <button id="btnScreenFull" class="secondary" type="button" onclick="setScreenMode('full')">Pełny</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -360,6 +373,62 @@
     const STORAGE_KEY_EGT = "ppg_mm_egt_alarm";
     const STORAGE_KEY_CHT = "ppg_mm_cht_alarm";
     const STORAGE_KEY_UNIT = "ppg_mm_temp_unit";
+
+    const STORAGE_KEY_SCREEN = "ppg_mm_screen_mode";
+    let screenMode = "box"; // domyślnie "box" (z paskiem statusu) lub "full" (pełny ekran)
+
+    async function applyScreenMode(mode) {
+      screenMode = (mode === "full") ? "full" : "box";
+      try { localStorage.setItem(STORAGE_KEY_SCREEN, screenMode); } catch (e) {}
+
+      const btnBox = document.getElementById('btnScreenBox');
+      const btnFull = document.getElementById('btnScreenFull');
+      if (btnBox && btnFull) {
+        if (screenMode === "full") {
+          btnFull.className = "cyan-btn";
+          btnBox.className = "secondary";
+        } else {
+          btnBox.className = "cyan-btn";
+          btnFull.className = "secondary";
+        }
+      }
+
+      // 1. Tryb natywny (Capacitor Android / iOS)
+      if (isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
+        const StatusBar = window.Capacitor.Plugins.StatusBar;
+        try {
+          if (screenMode === "full") {
+            await StatusBar.hide();
+          } else {
+            await StatusBar.show();
+            await StatusBar.setOverlaysWebView({ overlay: false });
+            await StatusBar.setBackgroundColor({ color: '#0b1016' });
+            await StatusBar.setStyle({ style: 'DARK' });
+          }
+        } catch (e) {}
+        return;
+      }
+
+      // 2. Tryb przeglądarkowy (Web Fullscreen API)
+      try {
+        if (screenMode === "full") {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function setScreenMode(mode) {
+      applyScreenMode(mode);
+      document.getElementById('rawLog').textContent = (mode === "full")
+        ? "Tryb ekranu: Pełny ekran (ukryty pasek statusu)"
+        : "Tryb ekranu: Standardowe okno (widoczny pasek statusu)";
+    }
 
     function isNativeApp() {
       return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -752,6 +821,13 @@
 
     function loadLocalSettings() {
       try {
+        const savedScreen = localStorage.getItem(STORAGE_KEY_SCREEN);
+        if (savedScreen === "full" || savedScreen === "box") {
+          applyScreenMode(savedScreen);
+        } else {
+          applyScreenMode("box");
+        }
+
         const savedUnit = localStorage.getItem(STORAGE_KEY_UNIT);
         if (savedUnit === "F" || savedUnit === "C") tempUnit = savedUnit;
 
