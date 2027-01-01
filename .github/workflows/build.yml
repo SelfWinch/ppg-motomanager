@@ -36,6 +36,23 @@ jobs:
           cp assets/logo.png assets/splash.png
           npx -y @capacitor/assets generate --android --iconBackgroundColor '#121820' --splashBackgroundColor '#121820'
           npx cap sync android
+          
+      - name: Wymuszenie klasycznego okna (ochrona przed nachodzeniem pasków systemowych)
+        run: |
+          STYLES_FILE="android/app/src/main/res/values/styles.xml"
+          python3 -c '
+          with open("'"$STYLES_FILE"'", "r") as f:
+              content = f.read()
+          patch = """        <item name="android:fitsSystemWindows">true</item>
+                  <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+                  <item name="android:statusBarColor">#0b1016</item>
+                  <item name="android:navigationBarColor">#0b1016</item>
+              </style>"""
+          if "fitsSystemWindows" not in content:
+              content = content.replace("</style>", patch, 1)
+              with open("'"$STYLES_FILE"'", "w") as f:
+                  f.write(content)
+          '
 
       - name: Budowanie pliku APK
         run: |
