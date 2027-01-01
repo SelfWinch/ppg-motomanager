@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl">
+
 <head>
   <!-- Ikona dla przeglądarek oraz Androida (PWA) -->
   <link rel="icon" type="image/png" href="logo.png">
@@ -11,7 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="PPG MotoManager">
 
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>PPG MotoManager BLE</title>
   <style>
     :root {
@@ -28,7 +30,12 @@
       --warn: #ffa502;
       --ok: #2ed573;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
     body {
       margin: 0;
       padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) 12px;
@@ -36,111 +43,440 @@
       color: var(--text);
     }
 
-    
+
     .alert-banner {
-      display: none; background: rgba(255, 71, 87, 0.18); border: 1px solid var(--danger);
-      color: #ff8a93; padding: 10px; border-radius: 10px; margin-bottom: 12px; font-size: 0.85rem;
+      display: none;
+      background: rgba(255, 71, 87, 0.18);
+      border: 1px solid var(--danger);
+      color: #ff8a93;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
       word-break: break-word;
     }
 
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .header h1 { font-size: 1.15rem; margin: 0; color: var(--accent); flex: 1; font-weight: 800; letter-spacing: 0.3px; }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--accent);
+      flex: 1;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     button {
-      background: linear-gradient(90deg, var(--orange), var(--orange-light)); color: #ffffff; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: bold; font-size: 0.92rem; cursor: pointer; transition: opacity 0.2s;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
     }
-    button.cyan-btn { background: var(--accent); color: #0b1016; }
-    button.disconnect { background: var(--danger); color: #fff; }
-    button.secondary { background: #1e293b; color: var(--text); padding: 6px 12px; font-size: 0.8rem; border: 1px solid #334155; }
-    button.ok-btn { background: rgba(46, 213, 115, 0.18); color: var(--ok); border: 1px solid var(--ok); }
-    button.warn-btn { background: rgba(255, 107, 0, 0.2); color: var(--orange-light); border: 1px solid var(--orange); }
-    button.danger-btn { background: rgba(255, 71, 87, 0.18); color: #ff6b81; border: 1px solid var(--danger); }
-    button.sound-btn { padding: 10px 12px; font-size: 0.85rem; }
-    button:active:not(:disabled) { opacity: 0.8; }
-    button:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .grid-gauges { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    button.cyan-btn {
+      background: var(--accent);
+      color: #0b1016;
+    }
+
+    button.disconnect {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #1e293b;
+      color: var(--text);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border: 1px solid #334155;
+    }
+
+    button.ok-btn {
+      background: rgba(46, 213, 115, 0.18);
+      color: var(--ok);
+      border: 1px solid var(--ok);
+    }
+
+    button.warn-btn {
+      background: rgba(255, 107, 0, 0.2);
+      color: var(--orange-light);
+      border: 1px solid var(--orange);
+    }
+
+    button.danger-btn {
+      background: rgba(255, 71, 87, 0.18);
+      color: #ff6b81;
+      border: 1px solid var(--danger);
+    }
+
+    button.sound-btn {
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    button:active:not(:disabled) {
+      opacity: 0.8;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .grid-gauges {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.45); margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
     }
-    
-    .gauge-box { display: flex; flex-direction: column; align-items: center; position: relative; margin-bottom: 0; }
-    .gauge-title { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
-    svg { width: 100%; max-width: 260px; height: auto; overflow: visible; }
-    .gauge-bg { fill: none; stroke: #24303f; stroke-width: 16; stroke-linecap: round; }
-    .gauge-fill { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset 0.2s ease, stroke 0.2s; }
-    .gauge-val { font-size: 2.2rem; font-weight: 800; fill: var(--text); text-anchor: middle; }
-    .gauge-unit { font-size: 0.82rem; fill: var(--muted); text-anchor: middle; }
 
-    .temps-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .temps-row svg { max-width: 155px; }
-    .temps-row .gauge-val { font-size: 1.6rem; }
+    .gauge-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      margin-bottom: 0;
+    }
 
-    .status-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .gauge-title {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #24303f;
+      stroke-width: 16;
+      stroke-linecap: round;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s ease, stroke 0.2s;
+    }
+
+    .gauge-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      fill: var(--text);
+      text-anchor: middle;
+    }
+
+    .gauge-unit {
+      font-size: 0.82rem;
+      fill: var(--muted);
+      text-anchor: middle;
+    }
+
+    .temps-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .temps-row svg {
+      max-width: 155px;
+    }
+
+    .temps-row .gauge-val {
+      font-size: 1.6rem;
+    }
+
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .badge {
-      background: var(--card); padding: 10px 6px; border-radius: 10px; text-align: center;
-      font-weight: bold; font-size: 0.9rem; border: 1px solid var(--border);
+      background: var(--card);
+      padding: 10px 6px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
       font-variant-numeric: tabular-nums;
     }
-    .badge.full-width { grid-column: span 2; }
-    .badge span { display: block; font-size: 0.7rem; color: var(--muted); margin-bottom: 3px; font-weight: normal; letter-spacing: 0.5px; }
-    .state-ok { color: var(--ok); border-color: rgba(46, 213, 115, 0.35); }
-    .state-warn { color: var(--orange-light); border-color: rgba(255, 107, 0, 0.5); }
-    .state-alarm { background: rgba(255, 71, 87, 0.18); color: var(--danger); border-color: var(--danger); animation: pulse 1s infinite; }
 
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-
-    .immo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .immo-actions button { width: 100%; padding: 10px 8px; font-size: 0.85rem; }
-    .immo-desc { font-size: 0.8rem; color: var(--muted); margin-top: 8px; line-height: 1.35; }
-
-    .config-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .config-title { font-size: 0.95rem; font-weight: bold; color: var(--accent); margin: 0; }
-    .cfg-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-    .cfg-row label { flex: 1; font-size: 0.85rem; color: var(--muted); }
-    .cfg-row input {
-      width: 115px; padding: 8px; border-radius: 8px; border: 1px solid #334155;
-      background: var(--card-inner); color: var(--text); font-size: 0.9rem; text-align: right;
+    .badge.full-width {
+      grid-column: span 2;
     }
-    .cfg-row button { padding: 8px 12px; font-size: 0.85rem; }
-    .unit-toggle { display: flex; gap: 6px; }
-    .unit-toggle button { min-width: 54px; padding: 8px 10px; font-size: 0.85rem; }
-    .pin-box { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
-    .pin-box label { color: var(--accent); font-weight: bold; }
-    .pin-box input { border-color: var(--accent); }
-    .divider { border-top: 1px solid var(--border); margin: 12px 0; }
-    .log-box { font-family: monospace; font-size: 0.75rem; color: var(--muted); margin-top: 8px; word-break: break-all; }
+
+    .badge span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: normal;
+      letter-spacing: 0.5px;
+    }
+
+    .state-ok {
+      color: var(--ok);
+      border-color: rgba(46, 213, 115, 0.35);
+    }
+
+    .state-warn {
+      color: var(--orange-light);
+      border-color: rgba(255, 107, 0, 0.5);
+    }
+
+    .state-alarm {
+      background: rgba(255, 71, 87, 0.18);
+      color: var(--danger);
+      border-color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .immo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .immo-actions button {
+      width: 100%;
+      padding: 10px 8px;
+      font-size: 0.85rem;
+    }
+
+    .immo-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .config-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .config-title {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .cfg-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .cfg-row label {
+      flex: 1;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cfg-row input {
+      width: 115px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .cfg-row button {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .unit-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .unit-toggle button {
+      min-width: 54px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .pin-box {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pin-box label {
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .pin-box input {
+      border-color: var(--accent);
+    }
+
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 12px 0;
+    }
+
+    .log-box {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
     .footer-ver {
-      text-align: center; font-size: 0.75rem; color: var(--muted);
-      margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
       line-height: 1.4;
     }
-    .chart-wrap { width: 100%; height: 185px; margin-top: 8px; position: relative; }
-    .chart-wrap canvas { width: 100%; height: 100%; display: block; border-radius: 10px; background: var(--card-inner); border: 1px solid var(--border); }
-    .chart-legend { display: flex; justify-content: center; gap: 14px; font-size: 0.78rem; margin-top: 8px; color: var(--muted); }
-    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-    .rec-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    .rec-bar button { padding: 10px 8px; font-size: 0.85rem; }
-    .rec-info { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 8px; font-variant-numeric: tabular-nums; }
-    .settings-drawer { display: none; }
-    .settings-drawer.open { display: block; }
+
+    .chart-wrap {
+      width: 100%;
+      height: 185px;
+      margin-top: 8px;
+      position: relative;
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.78rem;
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .rec-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rec-bar button {
+      padding: 10px 8px;
+      font-size: 0.85rem;
+    }
+
+    .rec-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .settings-drawer {
+      display: none;
+    }
+
+    .settings-drawer.open {
+      display: block;
+    }
   </style>
 </head>
+
 <body>
 
   <div id="bleAlert" class="alert-banner"></div>
 
   <!-- OKNO WYBORU URZĄDZENIA BLE -->
-  <div id="bleModal" style="display:none; position:fixed; inset:0; background:rgba(11,16,22,0.88); z-index:9999; padding:16px; align-items:center; justify-content:center;">
-    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:420px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.7);">
+  <div id="bleModal"
+    style="display:none; position:fixed; inset:0; background:rgba(11,16,22,0.88); z-index:9999; padding:16px; align-items:center; justify-content:center;">
+    <div
+      style="background:var(--card); border:1px solid var(--border); border-radius:14px; width:100%; max-width:420px; padding:16px; box-shadow:0 10px 25px rgba(0,0,0,0.7);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0; font-size:1rem; color:var(--accent);">Wybierz moduł Bluetooth</h3>
         <button id="btnCloseModal" type="button" class="secondary">Anuluj</button>
       </div>
-      <div id="bleModalStatus" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Skanowanie urządzeń w pobliżu...</div>
-      <div id="bleDeviceList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;"></div>
+      <div id="bleModalStatus" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">Skanowanie urządzeń w
+        pobliżu...</div>
+      <div id="bleDeviceList" style="display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow-y:auto;">
+      </div>
     </div>
   </div>
 
@@ -159,7 +495,8 @@
       <div class="gauge-title">Obroty Silnika</div>
       <svg viewBox="0 0 200 125">
         <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
-        <path id="arcRpm" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+        <path id="arcRpm" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
+          stroke-dashoffset="251.3" />
         <text id="valRpm" x="100" y="95" class="gauge-val">0</text>
         <text x="100" y="115" class="gauge-unit">RPM (max 6000)</text>
       </svg>
@@ -171,7 +508,8 @@
         <div class="gauge-title">EGT (Spaliny)</div>
         <svg viewBox="0 0 200 125">
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
-          <path id="arcT1" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+          <path id="arcT1" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
+            stroke-dashoffset="251.3" />
           <text id="valT1" x="100" y="95" class="gauge-val">--</text>
           <text id="unitT1" x="100" y="115" class="gauge-unit">°C (alarm 650)</text>
         </svg>
@@ -181,7 +519,8 @@
         <div class="gauge-title">CHT (Głowica)</div>
         <svg viewBox="0 0 200 125">
           <path class="gauge-bg" d="M 20 110 A 80 80 0 0 1 180 110" />
-          <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3" stroke-dashoffset="251.3" />
+          <path id="arcT2" class="gauge-fill" d="M 20 110 A 80 80 0 0 1 180 110" stroke-dasharray="251.3"
+            stroke-dashoffset="251.3" />
           <text id="valT2" x="100" y="95" class="gauge-val">--</text>
           <text id="unitT2" x="100" y="115" class="gauge-unit">°C (alarm 210)</text>
         </svg>
@@ -232,11 +571,14 @@
       </div>
       <div class="immo-actions">
         <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')">Odblokuj sesję (PIN)</button>
-        <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()">Włącz / Wyłącz IMMO</button>
-        <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;" onclick="confirmPowerOff()" disabled>Power OFF (wymaga RPM = 0)</button>
+        <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()">Włącz / Wyłącz
+          IMMO</button>
+        <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;"
+          onclick="confirmPowerOff()" disabled>Power OFF (wymaga RPM = 0)</button>
       </div>
       <div class="immo-desc">
-        Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
+        Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest
+        aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
       </div>
     </div>
 
@@ -248,7 +590,8 @@
 
       <div class="cfg-row pin-box">
         <label>Zapamiętany PIN (auto-zapis):</label>
-        <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric" oninput="savePinToStorage()">
+        <input type="password" id="inCurrentPin" value="1234" maxlength="8" inputmode="numeric"
+          oninput="savePinToStorage()">
         <button id="btnShowPin" class="secondary" type="button" onclick="togglePinVisibility()">Pokaż</button>
       </div>
 
@@ -285,7 +628,7 @@
           <button id="btnUnitF" class="secondary" type="button" onclick="setTempUnitMode('F')">°F</button>
         </div>
       </div>
-      
+
       <div class="cfg-row">
         <label>Nazwa BT (restart):</label>
         <input type="text" id="inName" placeholder="PPG_Engine" maxlength="24">
@@ -333,7 +676,8 @@
       <div class="cfg-row">
         <label>Nowy PIN w ESP32 (4-8 cyfr):</label>
         <input type="text" id="inNewPin" placeholder="Nowy PIN" maxlength="8" inputmode="numeric">
-        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień PIN</button>
+        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)">Zmień
+          PIN</button>
       </div>
 
       <div class="cfg-row" style="margin-top: 12px;">
@@ -346,7 +690,7 @@
         <button class="warn-btn" type="button" onclick="confirmStartOta()">Tryb Wi-Fi OTA</button>
       </div>
     </div>
-    
+
     <div id="rawLog" class="log-box">Gotowy. Kliknij Połącz BT.</div>
 
     <div class="footer-ver">
@@ -355,8 +699,8 @@
     </div>
   </div>
 
-   <script>
-    window.onerror = function(msg, src, line) {
+  <script>
+    window.onerror = function (msg, src, line) {
       const box = document.getElementById('bleAlert');
       if (box) {
         box.style.display = 'block';
@@ -366,8 +710,8 @@
 
     const APP_VERSION = "2.4.0";
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-    const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-    const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+    const RX_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
     const STORAGE_KEY_PIN = "ppg_mm_pin";
     const STORAGE_KEY_EGT = "ppg_mm_egt_alarm";
@@ -379,7 +723,7 @@
 
     async function applyScreenMode(mode) {
       screenMode = (mode === "full") ? "full" : "box";
-      try { localStorage.setItem(STORAGE_KEY_SCREEN, screenMode); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_SCREEN, screenMode); } catch (e) { }
 
       const btnBox = document.getElementById('btnScreenBox');
       const btnFull = document.getElementById('btnScreenFull');
@@ -405,7 +749,7 @@
             await StatusBar.setBackgroundColor({ color: '#0b1016' });
             await StatusBar.setStyle({ style: 'DARK' });
           }
-        } catch (e) {}
+        } catch (e) { }
         return;
       }
 
@@ -420,7 +764,7 @@
             await document.exitFullscreen();
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function setScreenMode(mode) {
@@ -469,7 +813,7 @@
       const prevUnit = tempUnit;
       tempUnit = (unit === "F") ? "F" : "C";
 
-      try { localStorage.setItem(STORAGE_KEY_UNIT, tempUnit); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_UNIT, tempUnit); } catch (e) { }
 
       const btnC = document.getElementById('btnUnitC');
       const btnF = document.getElementById('btnUnitF');
@@ -501,7 +845,7 @@
         try {
           localStorage.setItem(STORAGE_KEY_EGT, egtInput.value);
           localStorage.setItem(STORAGE_KEY_CHT, chtInput.value);
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (tempUnit === "F") {
@@ -633,7 +977,7 @@
         return;
       }
 
-      const drawSeries = function(key, maxVal, color) {
+      const drawSeries = function (key, maxVal, color) {
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -671,7 +1015,7 @@
       if (flightLogs.length === 0) return;
 
       const header = "Czas;RPM;EGT_" + tempUnit + ";CHT_" + tempUnit + ";Alarm;Rezerwa;VBAT_V;VCC_V;Motogodziny;Immo\r\n";
-      const rows = flightLogs.map(function(r) { return r.join(';'); }).join('\r\n');
+      const rows = flightLogs.map(function (r) { return r.join(';'); }).join('\r\n');
       const csvContent = "\uFEFF" + header + rows;
 
       const now = new Date();
@@ -763,7 +1107,7 @@
         ]);
       } else if (kind === 'TEMP') {
         playBeepPattern([
-          { freq: 950,  dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
+          { freq: 950, dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
           { freq: 1200, dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
           { freq: 1500, dur: 0.09, gap: 0.04, type: 'square', vol: 0.24 },
           { freq: 1800, dur: 0.15, gap: 0.05, type: 'square', vol: 0.24 }
@@ -789,7 +1133,7 @@
         btn.className = "sound-btn secondary";
       }
     }
-    
+
     function toggleSettings() {
       const panel = document.getElementById('settingsPanel');
       const btn = document.getElementById('btnSettings');
@@ -847,14 +1191,14 @@
         } else {
           document.getElementById('inChtAlarm').value = (tempUnit === "F") ? 410 : 210;
         }
-      } catch (e) {}
+      } catch (e) { }
       applyTempUnitUi(tempUnit, false);
     }
 
     function savePinToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_PIN, document.getElementById('inCurrentPin').value.trim());
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function refreshTempLabels() {
@@ -885,7 +1229,7 @@
       try {
         localStorage.setItem(STORAGE_KEY_EGT, String(egtVal));
         localStorage.setItem(STORAGE_KEY_CHT, String(chtVal));
-      } catch (e) {}
+      } catch (e) { }
 
       refreshTempLabels();
       document.getElementById('rawLog').textContent = "Zapisano progi lokalne: EGT=" + egtVal + "°" + tempUnit + ", CHT=" + chtVal + "°" + tempUnit;
@@ -916,20 +1260,20 @@
 
     function formatSecondsToDHMS(totalSeconds) {
       const secNum = parseInt(totalSeconds, 10) || 0;
-      const days    = Math.floor(secNum / 86400);
-      const hours   = Math.floor((secNum % 86400) / 3600);
+      const days = Math.floor(secNum / 86400);
+      const hours = Math.floor((secNum % 86400) / 3600);
       const minutes = Math.floor((secNum % 3600) / 60);
       const seconds = secNum % 60;
 
       if (days > 0) {
         return String(days).padStart(2, '0') + ":" +
-               String(hours).padStart(2, '0') + ":" +
-               String(minutes).padStart(2, '0') + ":" +
-               String(seconds).padStart(2, '0');
+          String(hours).padStart(2, '0') + ":" +
+          String(minutes).padStart(2, '0') + ":" +
+          String(seconds).padStart(2, '0');
       }
       return String(hours).padStart(2, '0') + ":" +
-             String(minutes).padStart(2, '0') + ":" +
-             String(seconds).padStart(2, '0');
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0');
     }
 
     function updateHoursDisplay(val) {
@@ -989,7 +1333,7 @@
       const arc = document.getElementById(arcId);
       const txt = document.getElementById(textId);
       const card = cardId ? document.getElementById(cardId) : null;
-      
+
       if (isNaN(value)) {
         txt.textContent = value;
         arc.style.strokeDashoffset = ARC_LENGTH;
@@ -1026,11 +1370,11 @@
       updatePowerOffButtonState();
 
       if (isNativeApp() && window.Capacitor.Plugins.KeepAwake) {
-        window.Capacitor.Plugins.KeepAwake.keepAwake().catch(function() {});
+        window.Capacitor.Plugins.KeepAwake.keepAwake().catch(function () { });
       }
 
-      setTimeout(function() { sendCmd('GET_CFG'); }, 600);
-      setTimeout(function() {
+      setTimeout(function () { sendCmd('GET_CFG'); }, 600);
+      setTimeout(function () {
         const pin = document.getElementById('inCurrentPin').value.trim();
         if (pin) sendCmd('AUTH', true);
       }, 1200);
@@ -1047,7 +1391,7 @@
         }
 
         if (isBleConnected && nativeDeviceId) {
-          try { await BlePlugin.disconnect({ deviceId: nativeDeviceId }); } catch (e) {}
+          try { await BlePlugin.disconnect({ deviceId: nativeDeviceId }); } catch (e) { }
           onDisconnected();
           return;
         }
@@ -1061,19 +1405,19 @@
         let scanListener = null;
         let isScanning = false;
 
-        const stopScanAndClose = async function() {
+        const stopScanAndClose = async function () {
           if (isScanning) {
             isScanning = false;
-            try { await BlePlugin.stopLEScan(); } catch (e) {}
+            try { await BlePlugin.stopLEScan(); } catch (e) { }
           }
           if (scanListener) {
-            try { await scanListener.remove(); } catch (e) {}
+            try { await scanListener.remove(); } catch (e) { }
             scanListener = null;
           }
           modal.style.display = "none";
         };
 
-        const connectToSelected = async function(device) {
+        const connectToSelected = async function (device) {
           await stopScanAndClose();
           try {
             nativeDeviceId = device.deviceId;
@@ -1081,19 +1425,19 @@
 
             await BlePlugin.connect({ deviceId: nativeDeviceId });
 
-            await BlePlugin.addListener('disconnected', function(info) {
+            await BlePlugin.addListener('disconnected', function (info) {
               if (info && info.deviceId === nativeDeviceId) onDisconnected();
             });
 
             await BlePlugin.discoverServices({ deviceId: nativeDeviceId });
 
             const eventName = "notification|" + nativeDeviceId + "|" + SERVICE_UUID + "|" + TX_UUID;
-            await BlePlugin.addListener(eventName, function(event) {
+            await BlePlugin.addListener(eventName, function (event) {
               if (!isBleConnected) return;
               let chunk = "";
               if (typeof event.value === "string") {
                 const pairs = event.value.match(/.{1,2}/g) || [];
-                const bytes = new Uint8Array(pairs.map(function(b) { return parseInt(b, 16); }));
+                const bytes = new Uint8Array(pairs.map(function (b) { return parseInt(b, 16); }));
                 chunk = new TextDecoder('utf-8').decode(bytes);
               } else if (event.value && event.value.buffer) {
                 chunk = new TextDecoder('utf-8').decode(event.value);
@@ -1115,9 +1459,9 @@
           }
         };
 
-        const renderDeviceButtons = function() {
+        const renderDeviceButtons = function () {
           listEl.innerHTML = "";
-          foundDevices.forEach(function(dev) {
+          foundDevices.forEach(function (dev) {
             const itemBtn = document.createElement('button');
             itemBtn.type = "button";
             itemBtn.style.cssText = "display:flex; justify-content:space-between; align-items:center; width:100%; padding:12px; background:var(--card-inner); color:var(--text); border:1px solid #334155; border-radius:10px; text-align:left;";
@@ -1131,7 +1475,7 @@
               '<div style="font-size:0.72rem; color:var(--muted);">' + dev.deviceId + '</div></div>' +
               '<div style="font-size:0.8rem; color:var(--accent);">' + dev.rssi + ' dBm</div>';
 
-            itemBtn.onclick = function() { connectToSelected(dev); };
+            itemBtn.onclick = function () { connectToSelected(dev); };
             listEl.appendChild(itemBtn);
           });
         };
@@ -1145,7 +1489,7 @@
           modal.style.display = "flex";
           btnClose.onclick = stopScanAndClose;
 
-          scanListener = await BlePlugin.addListener('onScanResult', function(result) {
+          scanListener = await BlePlugin.addListener('onScanResult', function (result) {
             if (result && result.device && result.device.deviceId) {
               const rawName = (result.device.name || result.localName || "").trim();
               if (!rawName || rawName.toLowerCase() === "unknown") return;
@@ -1159,10 +1503,10 @@
           isScanning = true;
           await BlePlugin.requestLEScan({ allowDuplicates: true });
 
-          setTimeout(async function() {
+          setTimeout(async function () {
             if (isScanning) {
               isScanning = false;
-              try { await BlePlugin.stopLEScan(); } catch (e) {}
+              try { await BlePlugin.stopLEScan(); } catch (e) { }
               statusEl.textContent = foundDevices.size > 0
                 ? "Zakończono skanowanie. Wybierz urządzenie:"
                 : "Nie znaleziono urządzeń. Sprawdź czy GPS i moduł są włączone.";
@@ -1202,7 +1546,7 @@
         rxCharacteristic = await service.getCharacteristic(RX_UUID);
 
         await txChar.startNotifications();
-        txChar.addEventListener('characteristicvaluechanged', function(event) {
+        txChar.addEventListener('characteristicvaluechanged', function (event) {
           if (!isBleConnected) return;
           const chunk = new TextDecoder('utf-8').decode(event.target.value);
           processIncomingText(chunk);
@@ -1223,7 +1567,7 @@
       currentRpm = null;
 
       if (isNativeApp() && window.Capacitor.Plugins.KeepAwake) {
-        window.Capacitor.Plugins.KeepAwake.allowSleep().catch(function() {});
+        window.Capacitor.Plugins.KeepAwake.allowSleep().catch(function () { });
       }
 
       document.getElementById('appHeader').textContent = "PPG MotoManager";
@@ -1325,8 +1669,8 @@
       if (parts.length < 7) return;
 
       document.getElementById('inName').value = parts[1];
-      document.getElementById('inRpm').value  = parts[2];
-      document.getElementById('inTon').value  = parts[3];
+      document.getElementById('inRpm').value = parts[2];
+      document.getElementById('inTon').value = parts[3];
       document.getElementById('inToff').value = parts[4];
       document.getElementById('inTpwr').value = parts[5];
       document.getElementById('inVbat').value = parts[6];
@@ -1355,16 +1699,16 @@
       const parts = sentence.split(',');
       if (parts.length < 8) return;
 
-      const rpm   = parseInt(parts[1], 10);
-      currentRpm  = rpm;
+      const rpm = parseInt(parts[1], 10);
+      currentRpm = rpm;
       updatePowerOffButtonState();
 
       const t1Raw = parts[2];
       const t2Raw = parts[3];
       const alarm = parts[4];
-      const fuel  = parts[5];
-      const bat   = parts[6];
-      const vcc   = parts[7];
+      const fuel = parts[5];
+      const bat = parts[6];
+      const vcc = parts[7];
 
       const rpmAlarmThreshold = 5500;
       const defEgt = (tempUnit === "F") ? 1202 : 650;
@@ -1491,7 +1835,7 @@
         if (isNativeApp() && nativeDeviceId) {
           const BlePlugin = getNativeBlePlugin();
           const bytes = new TextEncoder('utf-8').encode(fullPayload);
-          const hexValue = Array.from(bytes).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+          const hexValue = Array.from(bytes).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
           await BlePlugin.write({
             deviceId: nativeDeviceId,
             service: SERVICE_UUID,
@@ -1508,7 +1852,7 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('btnSettings').addEventListener('click', toggleSettings);
       document.getElementById('btnSound').addEventListener('click', toggleSound);
       document.getElementById('btnConnect').addEventListener('click', toggleConnection);
@@ -1529,4 +1873,5 @@
     });
   </script>
 </body>
+
 </html>
