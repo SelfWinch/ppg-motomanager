@@ -97,7 +97,7 @@ jobs:
 
       - name: Budowanie aplikacji iOS (niepodpisana)
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build build
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR="$GITHUB_WORKSPACE/ios/App/build" build
 
       - name: Pakowanie App.app do archiwum ZIP
         run: |
