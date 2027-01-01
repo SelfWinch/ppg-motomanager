@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://selfwinch.eu">
-    <img src="https://selfwinch.eu/wp-content/uploads/2020/02/logo_self_winch_flat.png" alt="SelfWinch.eu">
+    <img src="https://shields.io" alt="SelfWinch.eu">
   </a>
   <a href="https://skytrekking.pl">
     <img src="https://shields.io" alt="SkyTrekking.pl">
