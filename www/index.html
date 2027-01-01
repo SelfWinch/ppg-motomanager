@@ -648,24 +648,6 @@
   <!-- ROZWIJANY PANEL KONFIGURACJI -->
   <div id="settingsPanel" class="settings-drawer">
     <div class="card">
-      <div class="config-header" style="margin-bottom: 6px;">
-        <div class="config-title" data-i18n="immobilizerPower">Immobilizer i Zasilanie</div>
-        <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);"></span>
-      </div>
-      <div class="immo-actions">
-        <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')" data-i18n="unlockSession">Odblokuj sesję (PIN)</button>
-        <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()" data-i18n="toggleImmo">Włącz / Wyłącz
-          IMMO</button>
-        <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;"
-          onclick="confirmPowerOff()" disabled data-i18n="powerOffRpm">Power OFF (wymaga RPM = 0)</button>
-      </div>
-      <div class="immo-desc" data-i18n="immoDescription">
-        Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest
-        aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
-      </div>
-    </div>
-
-    <div class="card">
       <div class="config-header">
         <div class="config-title" data-i18n="localSettings">Alarmy i ustawienia aplikacji (Lokalnie)</div>
         <button class="secondary" type="button" onclick="resetLocalSettings()" data-i18n="defaults">Domyślne</button>
@@ -703,13 +685,6 @@
           <button id="btnScreenFull" class="secondary" type="button" onclick="setScreenMode('full')" data-i18n="fullscreen">Pełny</button>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="config-header">
-        <div class="config-title" data-i18n="controllerConfig">Konfiguracja kontrolera</div>
-        <button class="secondary" type="button" onclick="sendCmd('GET_CFG')" data-i18n="getConfig">Pobierz konfiguracje</button>
-      </div>
 
       <div class="cfg-row">
         <label data-i18n="temperatureUnit">Jednostka temperatury:</label>
@@ -724,6 +699,49 @@
         <input type="text" id="inName" placeholder="PPG_Engine" data-i18n-placeholder="bluetoothPlaceholder" maxlength="24">
         <button type="button" onclick="sendCmd('NAME:' + document.getElementById('inName').value)" data-i18n="save">Zapisz</button>
       </div>
+
+      <div class="cfg-row">
+        <label data-i18n="newPin">Nowy PIN (4-8 cyfr):</label>
+        <input type="text" id="inNewPin" placeholder="Nowy PIN" data-i18n-placeholder="newPinPlaceholder" maxlength="8" inputmode="numeric">
+        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)" data-i18n="changePin">Zmień
+          PIN</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="config-header">
+        <div class="config-title" data-i18n="advancedConfigTitle">Konfiguracja zaawansowana</div>
+      </div>
+      <div class="immo-desc" data-i18n="advancedConfigDescription">
+        Opcje zaawansowane mogą zmienić działanie silnika i kontrolera. Wymagają połączenia Bluetooth oraz potwierdzenia.
+      </div>
+      <button id="btnAdvancedConfig" class="warn-btn" type="button" onclick="toggleAdvancedConfig()" disabled></button>
+    </div>
+
+    <div id="advancedConfigPanel" style="display:none;">
+      <div class="card">
+        <div class="config-header" style="margin-bottom: 6px;">
+          <div class="config-title" data-i18n="immobilizerPower">Immobilizer i Zasilanie</div>
+          <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);"></span>
+        </div>
+        <div class="immo-actions">
+          <button id="btnImmoAuth" class="ok-btn" type="button" onclick="sendCmd('AUTH')" data-i18n="unlockSession">Odblokuj sesję (PIN)</button>
+          <button id="btnImmoToggle" class="secondary" type="button" onclick="toggleImmoMode()" data-i18n="toggleImmo">Włącz / Wyłącz
+            IMMO</button>
+          <button id="btnPowerOff" class="danger-btn" type="button" style="grid-column: span 2;"
+            onclick="confirmPowerOff()" disabled data-i18n="powerOffRpm">Power OFF (wymaga RPM = 0)</button>
+        </div>
+        <div class="immo-desc" data-i18n="immoDescription">
+          Gdy IMMO jest włączone, bez autoryzacji BT silnik zgaśnie po 2 s pracy. Przycisk Power OFF wyłącza moduł i jest
+          aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="config-header">
+          <div class="config-title" data-i18n="controllerConfig">Konfiguracja kontrolera</div>
+          <button class="secondary" type="button" onclick="sendCmd('GET_CFG')" data-i18n="getConfig">Pobierz konfiguracje</button>
+        </div>
 
       <div class="cfg-row">
         <label data-i18n="rpmStartThreshold">Próg RPM rozruchu:</label>
@@ -761,15 +779,6 @@
         <button type="button" onclick="sendCmd('VCC:' + document.getElementById('inVcc').value)" data-i18n="save">Zapisz</button>
       </div>
 
-      <div class="divider"></div>
-
-      <div class="cfg-row">
-        <label data-i18n="newPin">Nowy PIN (4-8 cyfr):</label>
-        <input type="text" id="inNewPin" placeholder="Nowy PIN" data-i18n-placeholder="newPinPlaceholder" maxlength="8" inputmode="numeric">
-        <button type="button" onclick="sendCmd('SETPIN:' + document.getElementById('inNewPin').value)" data-i18n="changePin">Zmień
-          PIN</button>
-      </div>
-
       <div class="cfg-row" style="margin-top: 12px;">
         <label data-i18n="engineHoursLabel">Licznik motogodzin:</label>
         <button class="danger-btn" type="button" onclick="confirmResetHours()" data-i18n="resetCounter">Zeruj licznik</button>
@@ -778,6 +787,7 @@
       <div class="cfg-row" style="margin-top: 8px;">
         <label data-i18n="firmwareUpdate">Aktualizacja Firmware (Wi-Fi):</label>
         <button class="warn-btn" type="button" onclick="confirmStartOta()" data-i18n="wifiOta">Tryb Wi-Fi OTA</button>
+      </div>
       </div>
     </div>
 
@@ -864,6 +874,17 @@
         windowed: "Okno",
         fullscreen: "Pełny",
         controllerConfig: "Konfiguracja kontrolera",
+        advancedConfigTitle: "Konfiguracja zaawansowana",
+        advancedConfigDescription: "Zmiana tych ustawień może wpłynąć na pracę silnika i kontrolera. Odblokowanie wymaga połączenia Bluetooth, potwierdzenia ostrzeżenia i wpisania dokładnej nazwy urządzenia.",
+        advancedConnectRequired: "Połącz moduł Bluetooth, aby odblokować",
+        advancedNameRequired: "Połączone urządzenie nie udostępnia nazwy Bluetooth",
+        advancedOpen: "Odblokuj konfigurację kontrolera",
+        advancedLock: "Zablokuj konfigurację kontrolera",
+        advancedConnectAlert: "Najpierw połącz się z modułem przez Bluetooth.",
+        advancedNameAlert: "Nie można zweryfikować hasła, ponieważ urządzenie nie udostępnia nazwy Bluetooth.",
+        advancedConfirm: "Otwierasz zaawansowane ustawienia kontrolera. Zmiana parametrów może wpłynąć na pracę silnika, immobilizera i zasilania. Czy chcesz kontynuować?",
+        advancedPrompt: "Wpisz dokładną nazwę połączonego urządzenia Bluetooth, aby odblokować konfigurację:\n\n{name}",
+        advancedWrongName: "Nieprawidłowa nazwa urządzenia. Konfiguracja pozostaje zablokowana.",
         getConfig: "Pobierz konfigurację",
         temperatureUnit: "Jednostka temperatury:",
         bluetoothName: "Nazwa BT (restart):",
@@ -1029,6 +1050,17 @@
         windowed: "Window",
         fullscreen: "Full screen",
         controllerConfig: "Controller configuration",
+        advancedConfigTitle: "Advanced configuration",
+        advancedConfigDescription: "Changing these settings can affect the engine and controller. Unlocking requires a Bluetooth connection, confirmation of the warning, and the exact device name.",
+        advancedConnectRequired: "Connect to Bluetooth to unlock",
+        advancedNameRequired: "Connected device does not provide a Bluetooth name",
+        advancedOpen: "Unlock controller configuration",
+        advancedLock: "Lock controller configuration",
+        advancedConnectAlert: "Connect to the module via Bluetooth first.",
+        advancedNameAlert: "Cannot verify the password because the device does not provide a Bluetooth name.",
+        advancedConfirm: "You are opening advanced controller settings. Changing parameters may affect the engine, immobilizer, and power. Do you want to continue?",
+        advancedPrompt: "Enter the exact name of the connected Bluetooth device to unlock configuration:\n\n{name}",
+        advancedWrongName: "Incorrect device name. Configuration remains locked.",
         getConfig: "Get configuration",
         temperatureUnit: "Temperature unit:",
         bluetoothName: "Bluetooth name (restart):",
@@ -1252,6 +1284,7 @@
       applyTempUnitUi(tempUnit, false);
       updateRecUi();
       updatePowerOffButtonState();
+      updateAdvancedConfigButtonState();
       document.getElementById("btnSound").textContent = soundEnabled ? t("soundOn") : t("soundOff");
       document.getElementById("btnShowPin").textContent =
         document.getElementById("inCurrentPin").type === "password" ? t("show") : t("hide");
@@ -1285,7 +1318,7 @@
       applyLanguage(languagePreference === "auto" ? getSystemLanguage() : languagePreference);
     }
 
-    const APP_VERSION = "2.4.0";
+    const APP_VERSION = "2.5.0";
     const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
     const RX_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
     const TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
@@ -1374,6 +1407,8 @@
     }
 
     let isBleConnected = false;
+    let connectedDeviceName = "";
+    let advancedConfigUnlocked = false;
     let bleDevice = null;
     let rxCharacteristic = null;
     let nativeDeviceId = null;
@@ -1722,6 +1757,7 @@
         btn.style.color = "var(--accent)";
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
+        lockAdvancedConfig();
         btn.style.borderColor = "#334155";
         btn.style.color = "var(--text)";
       }
@@ -1739,6 +1775,61 @@
         btn.disabled = true;
         btn.textContent = isBleConnected ? t("powerOffRpm") : t("powerOffDisconnected");
       }
+    }
+
+    function updateAdvancedConfigButtonState() {
+      const btn = document.getElementById('btnAdvancedConfig');
+      if (!btn) return;
+
+      if (advancedConfigUnlocked) {
+        btn.disabled = false;
+        btn.className = "danger-btn";
+        btn.textContent = t("advancedLock");
+      } else if (isBleConnected && connectedDeviceName.trim()) {
+        btn.disabled = false;
+        btn.className = "warn-btn";
+        btn.textContent = t("advancedOpen");
+      } else {
+        btn.disabled = true;
+        btn.className = "secondary";
+        btn.textContent = isBleConnected ? t("advancedNameRequired") : t("advancedConnectRequired");
+      }
+    }
+
+    function lockAdvancedConfig() {
+      advancedConfigUnlocked = false;
+      const panel = document.getElementById('advancedConfigPanel');
+      if (panel) panel.style.display = "none";
+      updateAdvancedConfigButtonState();
+    }
+
+    function toggleAdvancedConfig() {
+      if (advancedConfigUnlocked) {
+        lockAdvancedConfig();
+        return;
+      }
+      if (!isBleConnected) {
+        alert(t("advancedConnectAlert"));
+        updateAdvancedConfigButtonState();
+        return;
+      }
+      if (!connectedDeviceName.trim()) {
+        alert(t("advancedNameAlert"));
+        updateAdvancedConfigButtonState();
+        return;
+      }
+      if (!confirm(t("advancedConfirm"))) return;
+
+      const enteredName = prompt(t("advancedPrompt", { name: connectedDeviceName }));
+      if (enteredName === null) return;
+      if (enteredName !== connectedDeviceName) {
+        alert(t("advancedWrongName"));
+        return;
+      }
+
+      advancedConfigUnlocked = true;
+      document.getElementById('advancedConfigPanel').style.display = "block";
+      updateAdvancedConfigButtonState();
     }
 
     function loadLocalSettings() {
@@ -1942,6 +2033,7 @@
 
     function setConnectedUi(deviceName) {
       isBleConnected = true;
+      connectedDeviceName = (typeof deviceName === "string") ? deviceName : "";
       hideBanner();
       const btn = document.getElementById('btnConnect');
       btn.textContent = t("disconnect");
@@ -1949,6 +2041,7 @@
       document.getElementById('appHeader').textContent = deviceName || "PPG MotoManager";
       setLogMessage("connectedTo", { name: deviceName || t("bleModule") });
       updatePowerOffButtonState();
+      updateAdvancedConfigButtonState();
 
       if (isNativeApp() && window.Capacitor.Plugins.KeepAwake) {
         window.Capacitor.Plugins.KeepAwake.keepAwake().catch(function () { });
@@ -2141,12 +2234,14 @@
 
     function onDisconnected() {
       isBleConnected = false;
+      connectedDeviceName = "";
       nativeDeviceId = null;
       rxCharacteristic = null;
       rxBuffer = "";
       lastTelemetryFrame = null;
       immoEnabledState = null;
       currentRpm = null;
+      lockAdvancedConfig();
 
       if (isNativeApp() && window.Capacitor.Plugins.KeepAwake) {
         window.Capacitor.Plugins.KeepAwake.allowSleep().catch(function () { });
@@ -2465,6 +2560,7 @@
       loadLanguagePreference();
       loadLocalSettings();
       updatePowerOffButtonState();
+      updateAdvancedConfigButtonState();
       updateGauge('arcRpm', 'valRpm', '--', 6000, 4500, 5500);
       drawChart();
       window.addEventListener('resize', drawChart);
