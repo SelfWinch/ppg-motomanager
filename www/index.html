@@ -817,19 +817,7 @@
           PIN</button>
       </div>
     </div>
-
-    <div class="card">
-      <div class="config-header">
-        <div class="config-title" data-i18n="advancedConfigTitle">Konfiguracja zaawansowana</div>
-      </div>
-      <div class="immo-desc" data-i18n="advancedConfigDescription">
-        Opcje zaawansowane mogą zmienić działanie silnika i kontrolera. Wymagają połączenia Bluetooth oraz potwierdzenia.
-      </div>
-      <button id="btnAdvancedConfig" class="warn-btn" type="button" onclick="toggleAdvancedConfig()" disabled></button>
-    </div>
-
-    <div id="advancedConfigPanel" style="display:none;">
-      <div class="card">
+     <div class="card">
         <div class="config-header" style="margin-bottom: 6px;">
           <div class="config-title" data-i18n="immobilizerPower">Immobilizer i Zasilanie</div>
           <span id="immoCfgBadge" style="font-size: 0.8rem; color: var(--muted);"></span>
@@ -846,7 +834,17 @@
           aktywny wyłącznie przy zatrzymanym silniku (RPM = 0).
         </div>
       </div>
+    <div class="card">
+      <div class="config-header">
+        <div class="config-title" data-i18n="advancedConfigTitle">Konfiguracja zaawansowana</div>
+      </div>
+      <div class="immo-desc" data-i18n="advancedConfigDescription">
+        Opcje zaawansowane mogą zmienić działanie silnika i kontrolera. Wymagają połączenia Bluetooth oraz potwierdzenia.
+      </div>
+      <button id="btnAdvancedConfig" class="warn-btn" type="button" onclick="toggleAdvancedConfig()" disabled></button>
+    </div>
 
+    <div id="advancedConfigPanel" style="display:none;">
       <div class="card">
         <div class="config-header">
           <div class="config-title" data-i18n="controllerConfig">Konfiguracja kontrolera</div>
