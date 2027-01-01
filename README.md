@@ -3,10 +3,6 @@
 </p>
 
 <p align="center">
-  <img src="assets/banner.png" alt="PPG MotoManager Banner" width="100%">
-</p>
-
-<p align="center">
   <a href="https://selfwinch.eu">SelfWinch.eu</a> •
   <a href="https://skytrekking.pl">SkyTrekking</a> •
   <a href="https://xctrack.org">XCTrack</a>
