@@ -30,3 +30,17 @@
 
 Moduł nadaje ramki tekstowe na charakterystyce :
 \$XCTOD,RPM,TEMP1_EGT,TEMP2_CHT,IN1,IN2,BAT_V,VCC_V,DD:HH:MM:SS,IMMO_STATUS\(\r\\)n
+
+---
+
+## 📡 Opis statusu po miganiu diody LED 
+
+* Czas trwania pojedynczego błysku (50 ms)
+* Normalna praca: 1 błysk co 2 s (0,5 Hz) - urządzenie nie podłączone uruchomione 
+* Połączono BT: 1 błysk co 1 s (1 Hz)
+***** Alarm rozruchu / blokada IMMO: 5 błysków na sekundę (5 Hz)
+** IMMO wlaczony, bez BT: dwa błyski co 2 s
+** IMMO wlaczony, BT podłączony, ale bez PIN-u: dwa błyski co 1 s
+*** IMMO rozbrojony poprawnym PIN-em przez BT: trzy błyski co 1 s
+* ciągłe szybkie miganie tryb OTA
+  
